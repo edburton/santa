@@ -35,7 +35,7 @@ body {
 canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #snow { z-index: 0; }
 #confetti { z-index: 60; }
-#pets { z-index: 55; } /* in front of everything, the open overlay (50) included */
+#pets { z-index: 55; } /* in front of the page and the confirm dialog; the reveal (57) is in front of them */
 
 /* ---------- header ---------- */
 header { position: relative; z-index: 5; flex: none; text-align: center; padding: 0 16px; margin-top: min(36px, 4vh); }
@@ -137,6 +137,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   mask-image: linear-gradient(#000 calc(100% - var(--pet-zone, 200px) - 15vh), transparent calc(100% - var(--pet-zone, 200px)));
 }
 .overlay.show { display: flex; animation: fade .3s ease both; }
+.overlay:has(.stage.show) { z-index: 57; }
+.confirm, .stage { translate: 0 -6vh; } /* translate, not transform: both animate transform */
 @keyframes fade { from { opacity: 0; } }
 
 .confirm {
@@ -270,7 +272,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "02954e121ee9ea10", "entries": {"Addy": "GkYlF1dXVVQWSREQYwABGQYAU1IgAwFbbQ==", "Angela": "GkwtBAEEQxAVFRY3XlNCEUVJChVQRC4LFEcx", "Colin": "GE0tDQpJEBUVFidDV1ABRUoEFFJVYTI=", "Ed": "HkZiXVRMFkkREHIEEFUMB11fMgFCElpdUQBCVxM4", "James": "EUMoAVEcEhtlXQJCElgLRVsJAF9bLxUeRy4=", "Oscar": "FFEgDh5ZXBsZFEdzQEQWFlwJEhFDPwEMFAZDEk5cQA0RUFAGCldHPA==", "Romy": "CU0iClNTSxcYRRNhUAIAGUNBXl47AANZQ0ZMU1IMX1UTOA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b0afc49d80018c99", "entries": {"Addy": "GkYnFg5ZD0RPFBs2XVQQUlkBW1gmAUYk", "Angela": "GkwiAU5NQhIzCQJHTURIX0RQTAxcSmMz", "Colin": "GE0mCAMHQ0NKQxZ7Fl1RVBFLAkxaJk0x", "Ed": "HkYtQwIHERYVRBpzUURUCl9VKhMHQkEFC1FcF10SbQ==", "James": "EUMsCxQHXABETxQbNFFXQxFRDRlbJgADDhYWQ0M7", "Oscar": "FFExDh8bEk1GQXZLEUtDVV1LQ0pJPRwWFQFCRwgSCxRbBVtfXhNl", "Romy": "CU0sHQZJQ0pDFmoFX1UQFxgMV1A9AU0KFkUHAApaXkZl"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -878,6 +880,7 @@ const PETS = [
   };
   const hit = (X, Y) => {
     const top = [...pets].reverse(); // the last drawn is on top
+    if (document.elementFromPoint(X, Y)?.closest(".stage.show .card")) return null; // pets are behind the reveal card
     for (const p of top) {
       if (p.x === null || !p.chain) continue;
       const t = p.chain[SEG], r = Math.max(22, hatFrame(p).bw * 0.5 * (p.hat.fur || 1));
