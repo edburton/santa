@@ -86,10 +86,10 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   bottom: 0; width: 92px; height: 66px; border-radius: 4px 4px 8px 8px;
   background:
     var(--band),
-    /* horizontal band, centred on the face above the shaded bottom 10px */
-    linear-gradient(180deg, transparent calc(42% - 6px), var(--r) 0 calc(42% + 6px), transparent 0),
+    /* horizontal band, centred on the face below the lid (which covers the top 4px) */
+    linear-gradient(180deg, transparent calc(53% - 6px), var(--r) 0 calc(53% + 6px), transparent 0),
     var(--paper), var(--c);
-  box-shadow: inset 0 -10px 0 rgba(0,0,0,.18), 0 8px 18px rgba(0,0,0,.4);
+  box-shadow: 0 8px 18px rgba(0,0,0,.4);
 }
 /* Folds and highlights are translucent over the ribbon colour, so any --r works.
    bottom + 38px (the knot centre in the viewBox) puts the knot just above the lid
@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0f9f4b660cdb3a30", "entries": {"Addy": "GkYuGF0DSkQYQhRkVQdEAVIDUVEmAUYk", "Angela": "Gkw1CgEYEkoZRGYNV0VEQxQNRwBHXyQdRTg=", "Colin": "GE0tBwlVClhEGEIUdEIGBQYTElJFIApONA==", "Ed": "HkZ/FVoHRkAaFhIgBRdfCFVcKhNVFBkFXAdTRVVBOQ==", "James": "EUMoAVEcRhs2XQVFFlkNRABfAF1bLxUeRy4=", "Oscar": "FFEgDh5ZCBtKFEB0REUQFwdfEhNDPwEMFAZDRk4PQAoWVFEACwwRPA==", "Romy": "CU0sHVQfG0oUQGVXVwZERBMOXVk9AU0KRBNfAF0MURRt"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "1b68afca05c55c6d", "entries": {"Addy": "GkYhHRNOFhozAwdBU1QBV1QEU0Yc", "Angela": "GkwoFg8AQ0AaGEM0DABDQUNFWhdXEC4LFEcx", "Colin": "GE0+BgNIQBoYQyQRBFFRQ0ZUFlUBYTI=", "Ed": "HkZwDFFdDQdBTRAXIFRAD18CKQtGB0QYAg4GBENQQWg=", "James": "EUMuCh9YDBQUQUQzCFdGQ1xbQ1QIKw8GAAdCQGs=", "Oscar": "FFEpAB9UERQUQUQhE0VGEFBZEBYXPwEMFAZCQkFRFQ5DA1FWDFsXPg==", "Romy": "CU0sHVUbFBRBRDAAV1BDExUMWA09AU0KRRdQXggIBENt"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
