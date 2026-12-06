@@ -270,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "1aa473d4dc52a39a", "entries": {"Addy": "GkYuGFwEEhYbE0ZmAQcVUQBRWwAmAUYk", "Angela": "GkwkCgAIX0NNFBVhC1UXFxVCDkdYFS4LFEcx", "Colin": "GE0jGg1QE0MYFxEmRgECURISUkwCJk0x", "Ed": "HkZwDwZRW1JGGERBdlMUX1AHKQtGBBMUVFsBURcGF28=", "James": "EUMoAVEdQUNkXlQXFA0NFVANUlcKLxUeRy4=", "Oscar": "FFExDh9IQ00UFXEWQRcQUF4SE0oRPRwWFQERFghAXxMGVQcMWxA8", "Romy": "CU0sHVUYQxgXETdVAwYVFEFcVwg9AU0KRRQHUl5dAxY5"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "2c0c1c510d89d782", "entries": {"Addy": "GkY2Fl8aEk8RQWdUVERbWAZVWVUkRjk=", "Angela": "GkwkCgAIXEEcQxMxWlBDEBhJC0NZRi4LFEcx", "Colin": "GE0mCANXEBJPEUF3Q1UFXBkXVk1RJk0x", "Ed": "HkZzB1QaE08VE3MFTVUNUVRdMgFAQ1MLVAZGVBI5", "James": "EUMoAVEeQxIzWARGEVkKGFsIVlZZLxUeRy4=", "Oscar": "FFEiDxVXD1FBHUMXc0IRS0oBW0sSPAMRDgdGEBAUWBddEVIFW1YKFWU=", "Romy": "CU0iClECQkEdQxdiUQNdGUIXV1w7AANZQRdFBVcKW1YSOQ=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -571,7 +571,7 @@ const PETS = [
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
   // Hop speeds were tuned at G = 0.5; HOP scales them so a change of G keeps the
   // same height and length of hop and only changes how quickly it happens.
-  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 1, ROPE = 1.6;
+  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 1, ROPE = 1.6, MAX_TILT = 0.45;
   let w, h, dpr = 1;
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -679,11 +679,13 @@ const PETS = [
       }
     } else {
       // held, it leans towards the pointer (hanging from the bobble) or into the drag
-      const lean = held === "bobble" ? 0.6 * Math.max(-1, Math.min(1, Math.atan2(grab.x - p.x, p.y - grab.y))) : p.vx * 0.03;
+      const lean = held === "bobble" ? 0.6 * Math.atan2(grab.x - p.x, p.y - grab.y) : p.vx * 0.03;
       p.vrot += (lean - p.rot) * 0.05;
       if (held) p.vrot *= 0.85;
     }
     p.rot += p.vrot;
+    // capped, or a fast drag or flick winds the lean spring up into spinning
+    if (Math.abs(p.rot) > MAX_TILT) { p.rot = Math.sign(p.rot) * MAX_TILT; p.vrot *= -0.3; }
     p.sq *= 0.85;
     p.flip += (p.face - p.flip) * 0.2; // turn round by squeezing through zero width, so the hat follows
     const [dw] = size(p);
