@@ -37,21 +37,21 @@ canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 #confetti { z-index: 60; }
 #pets { z-index: 3; }
 
-/* ---------- stars ---------- */
-.star { position: fixed; width: 2px; height: 2px; background: #fff; border-radius: 50%; z-index: 0;
-  animation: twinkle var(--d) ease-in-out infinite; animation-delay: var(--delay); }
-@keyframes twinkle { 0%,100% { opacity: .15; } 50% { opacity: 1; transform: scale(1.6); } }
-
-
 /* ---------- header ---------- */
 header { position: relative; z-index: 5; flex: none; text-align: center; padding: 0 16px; margin-top: min(36px, 4vh); }
 h1 {
   font-family: "Mountains of Christmas", cursive; font-weight: 700;
   font-size: clamp(28px, min(12vw, 8vh), 96px); line-height: .95; margin: 0; text-wrap: balance;
+  position: relative; color: transparent;
+  text-shadow: 0 3px 0 #7a1b00, 0 0 18px rgba(255, 211, 77, .45);
+}
+/* The shimmer repaints every frame, so it lives on its own layer (will-change) and
+   the shadows stay on h1, painted once. The text must match data-text on the h1. */
+h1::after {
+  content: attr(data-text); position: absolute; inset: 0; text-shadow: none; will-change: transform;
   background: linear-gradient(100deg, #fff6c9 0%, var(--gold) 30%, #fff 45%, var(--gold) 60%, #e6a700 100%);
   background-size: 250% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 3px 0 #7a1b00) drop-shadow(0 0 18px rgba(255, 211, 77, .45));
+  -webkit-background-clip: text; background-clip: text;
   animation: shimmer 5s linear infinite;
 }
 @keyframes shimmer { to { background-position: -250% 0; } }
@@ -108,6 +108,9 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   border-radius: 50%; background: var(--sky-mid); }
 .tag::after { content: " ✓"; color: transparent; }
 .present.opened .tag::after { color: var(--green); }
+.present.locked { cursor: not-allowed; }
+.present.locked .gift { animation: none !important; }
+.present.locked .tag { text-decoration: line-through 3px; }
 
 /* ---------- snowy ground ---------- */
 .ground { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; height: 150px; }
@@ -116,8 +119,9 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 /* ---------- overlay & reveal ---------- */
 .overlay {
   position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+  /* No backdrop-filter: blurring the animated page behind it every frame halved the frame rate. */
   background: radial-gradient(circle at 50% 45%, rgba(40, 20, 80, .55), rgba(2, 4, 16, .92));
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); padding: 16px;
+  padding: 16px;
 }
 .overlay.show { display: flex; animation: fade .3s ease both; }
 @keyframes fade { from { opacity: 0; } }
@@ -147,7 +151,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   position: absolute; left: 50%; top: 52%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
   background: repeating-conic-gradient(rgba(255, 220, 120, .22) 0deg 9deg, transparent 9deg 22deg);
   -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%);
-  opacity: 0; transform: scale(.2); pointer-events: none;
+  opacity: 0; transform: scale(.2); pointer-events: none; will-change: transform, rotate, opacity;
 }
 .stage.opened .rays { animation: raysIn .8s ease-out forwards, spin 18s linear infinite; }
 @keyframes raysIn { to { opacity: 1; transform: scale(1); } }
@@ -155,7 +159,10 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 
 .big { position: absolute; left: 50%; bottom: 6%; width: 0; height: 0; }
 .big .gift { position: absolute; left: 0; bottom: 0; transform: translateX(-50%) scale(2.2); transform-origin: 50% 100%; }
-.stage.shaking .gift { animation: shake .9s ease-in-out 2 both; }
+/* will-change keeps the big present from being redrawn on each squash of the shake.
+   Only here, once it has landed full size: set during the fly-in, it would be drawn
+   small and look blurry. */
+.stage.shaking .gift { animation: shake .9s ease-in-out 2 both; will-change: transform; }
 @keyframes shake {
   0%,100% { transform: translateX(-50%) scale(2.2) rotate(0); }
   15% { transform: translateX(-52%) scale(2.25, 2.15) rotate(-6deg); }
@@ -200,10 +207,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .card .btn.in { opacity: 1; pointer-events: auto; }
 .hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform: rotate(-24deg); }
 
-
-@media (prefers-reduced-motion: reduce) {
-  .star { animation: none; }
-}
 </style>
 </head>
 <body>
@@ -211,7 +214,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 
 
 <header>
-  <h1>Super Secret Santa</h1>
+  <h1 data-text="Super Secret Santa">Super Secret Santa</h1>
   <div class="year">CHRISTMAS ✦ 2026</div>
   <p class="prompt">Tap your present to reveal your secret mission</p>
 </header>
@@ -257,7 +260,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0afb41d4d0ab8403", "entries": {"Addy": "GkYhHRJNRkBmVAAUB1EDAFlTVREc", "Andy": "GkwlF1cECgMWHUQWLF8PB0EZV18gFAEdEAIHEEZeEEdGbQ==", "Angela": "GkwkCgAIXkNKQhZjC1UXREESV0BRRy4LFEcx", "Colin": "GE0jGg1RE0ROFBMmRgFRBUJLVUVQJk0x", "Ed": "HkZxDwIbFh1EFidRFA5RUlxcMgFCQQUKUVQXUUZt", "James": "EUMsARdJQ0pCFmENUxcQCAwYVlxSJAoIEQASPA==", "Oscar": "FFExDh9JQ0pCFnMWQRdDBA5LFENDPRwWFQEQFg8WXBEGVQdfD0Bl", "Romy": "CU0nGF0EFUAYEUZnBVcEQh4UX107AANZQxUTBFJYClNGbQ=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "fcdbc59ab40810c4", "entries": {"Addy": "GkYrCgUCFkBPFRszB1AQW1BSAVUmAUYk", "Andy": "GkwnFgoKCkBPFRspDVpVQRxXD1U7CwBZBQIWEAxBSkM/", "Angela": "GkwiAU5NRkE2DQJGTUESW0RZRV8GR2Mz", "Colin": "GE0tBwkDDwVATxUbIxBRUVwRQwJBIApONA==", "Ed": "HkYnBwAbQRkZQyFVRVRYVg9bMgEUQwcKBlBKBEBp", "James": "EUM/Ch4fQUhCQWVQBhEUWVYRUg9VJAoIEQBEPg==", "Oscar": "FFEpAB8DEEZOQxd7ExdHQ11dQ0NHPwEMFAYVQxMLF10ZAwNXX1YTbQ==", "Romy": "CU0sFwIaRk5DF2oABVEQHhFfDV09AU0KEhYCBApbXkM/"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -292,9 +295,15 @@ DATA.names.forEach((name, i) => {
   b.style.setProperty("--in", (0.15 + i * 0.12) + "s");
   b.innerHTML = giftHTML(c, r) + `<div class="tag"></div>`;
   b.querySelector(".tag").textContent = name;
-  b.addEventListener("click", () => ask(name, c, r, b));
+  b.addEventListener("click", () => b.classList.contains("locked") ? refuse(b) : ask(name, c, r, b));
   grid.appendChild(b);
 });
+
+// A head-shake "no". Animates `translate`, not `transform`, so it stacks on the bob.
+function refuse(el) {
+  el.animate([0, -12, 10, -8, 6, -3, 0].map(x => ({ translate: `${x}px 0` })),
+    { duration: 500, easing: "ease-out" });
+}
 
 // ---------- reveal flow ----------
 const overlay = document.getElementById("overlay");
@@ -338,7 +347,14 @@ function close() {
   stage.className = "stage";
   if (current) { current.el.querySelector(".gift").style.visibility = ""; current.el.focus(); }
 }
-document.getElementById("no").onclick = close;
+// "Oops, no" on the already-ticked present undoes the claim, so a wrong tap can be fixed.
+document.getElementById("no").onclick = () => {
+  if (current && current.el.classList.contains("opened")) {
+    current.el.classList.remove("opened");
+    grid.querySelectorAll(".present").forEach(p => { p.classList.remove("locked"); p.removeAttribute("aria-disabled"); });
+  }
+  close();
+};
 // "Got it" plays the opening backwards: card down, lid back on, present flies home.
 document.getElementById("done").onclick = () => {
   const done = document.getElementById("done");
@@ -355,6 +371,9 @@ document.getElementById("done").onclick = () => {
   later(1550, () => {
     current.el.querySelector(".gift").style.visibility = "";
     current.el.classList.add("opened");
+    grid.querySelectorAll(".present").forEach(p => {
+      if (p !== current.el) { p.classList.add("locked"); p.setAttribute("aria-disabled", "true"); }
+    });
     anim(overlay, [{ opacity: 0 }], { ...keep, duration: 300 }).finished.then(close);
   });
 };
@@ -395,45 +414,49 @@ document.getElementById("yes").onclick = () => {
   later(after + 1600, () => done.classList.add("in"));
 };
 
-// ---------- stars ----------
-for (let i = 0; i < 70; i++) {
-  const s = document.createElement("div");
-  s.className = "star";
-  s.style.left = Math.random() * 100 + "vw";
-  s.style.top = Math.random() * 60 + "vh";
-  s.style.setProperty("--d", (2 + Math.random() * 4) + "s");
-  s.style.setProperty("--delay", (-Math.random() * 5) + "s");
-  document.body.appendChild(s);
-}
-
-// ---------- snow ----------
-(function snow() {
+// ---------- stars and snow ----------
+// One canvas at 1x: soft dots don't need retina pixels, and 1x is a quarter of the
+// fill work. Flakes are bucketed by depth so each bucket is a single path and fill.
+(function sky() {
   const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
-  let w, h, flakes = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const BANDS = 4;
+  let w, h, bands = [], stars = [];
   const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
     w = innerWidth; h = innerHeight;
-    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.width = w; cv.height = h;
     const n = Math.round(Math.min(500, w * h / 2500));
-    flakes = Array.from({ length: n }, () => mk(true));
-  };
-  const mk = (anywhere) => {
-    const z = Math.random();
-    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: 1 + z * 3.2, s: .4 + z * 1.4,
-      a: Math.random() * Math.PI * 2, o: .35 + z * .6 };
+    bands = Array.from({ length: BANDS }, () => []);
+    for (let i = 0; i < n; i++) {
+      const z = Math.random(), b = Math.min(BANDS - 1, Math.floor(z * BANDS));
+      bands[b].push({ x: Math.random() * w, y: Math.random() * h, r: 1 + z * 3.2, s: .4 + z * 1.4, a: Math.random() * Math.PI * 2 });
+    }
+    stars = Array.from({ length: 70 }, () => ({ x: Math.random() * w, y: Math.random() * h * .6,
+      d: 2 + Math.random() * 4, ph: Math.random() * 5 }));
   };
   resize(); addEventListener("resize", resize);
   let t = 0;
-  (function frame() {
+  (function frame(now = performance.now()) {
     t += .01;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#fff";
-    for (const f of flakes) {
-      f.y += f.s; f.a += .01;
-      f.x += Math.sin(f.a) * .5 + Math.sin(t) * .3;
-      if (f.y > h + 10) Object.assign(f, mk(false));
-      ctx.globalAlpha = f.o;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    for (const s of stars) {
+      const k = still ? .5 : .5 - .5 * Math.cos(2 * Math.PI * (now / 1000 + s.ph) / s.d);
+      const r = 1 + .6 * k;
+      ctx.globalAlpha = .15 + .85 * k;
+      ctx.fillRect(s.x - r, s.y - r, 2 * r, 2 * r);
+    }
+    const drift = Math.sin(t) * .3;
+    for (let b = 0; b < BANDS; b++) {
+      ctx.globalAlpha = .35 + (b + .5) / BANDS * .6;
+      ctx.beginPath();
+      for (const f of bands[b]) {
+        f.y += f.s; f.a += .01;
+        f.x += Math.sin(f.a) * .5 + drift;
+        if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+        ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
     }
     requestAnimationFrame(frame);
   })();
@@ -441,14 +464,21 @@ for (let i = 0; i < 70; i++) {
 
 // ---------- confetti ----------
 const cc = document.getElementById("confetti"), cctx = cc.getContext("2d");
-let bits = [], running = false;
+let bits = [], running = false, cdpr = 1;
 function sizeConfetti() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  cc.width = innerWidth * dpr; cc.height = innerHeight * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cdpr = Math.min(devicePixelRatio || 1, 2);
+  cc.width = innerWidth * cdpr; cc.height = innerHeight * cdpr; cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
 }
 sizeConfetti(); addEventListener("resize", sizeConfetti);
 const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
 const SHAPES = ["⭐", "❄️", "✨"];
+// Colour emoji are slow to rasterise, so each is drawn once to a sprite.
+const SPRITES = Object.fromEntries(SHAPES.map(e => {
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = c.height = 56;
+  x.font = "40px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 28, 30);
+  return [e, c];
+}));
 function burst(x, y, n) {
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
@@ -459,15 +489,25 @@ function burst(x, y, n) {
   if (!running) { running = true; requestAnimationFrame(tick); }
 }
 function tick() {
+  const d = cdpr;
+  cctx.setTransform(d, 0, 0, d, 0, 0);
   cctx.clearRect(0, 0, innerWidth, innerHeight);
   bits = bits.filter(b => b.life > 0 && b.y < innerHeight + 40);
   for (const b of bits) {
     b.vy += .28; b.vx *= .985; b.vy *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .005;
-    cctx.save(); cctx.globalAlpha = Math.min(1, b.life * 2); cctx.translate(b.x, b.y); cctx.rotate(b.rot);
-    if (b.emoji) { cctx.font = "20px serif"; cctx.fillText(b.emoji, -10, 8); }
-    else { cctx.fillStyle = b.c; cctx.scale(1, Math.cos(b.rot * 3)); cctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); }
-    cctx.restore();
+    cctx.globalAlpha = Math.min(1, b.life * 2);
+    // translate + rotate (+ a vertical flip-squash for paper) as one matrix
+    const c = Math.cos(b.rot) * d, s = Math.sin(b.rot) * d;
+    if (b.emoji) {
+      cctx.setTransform(c, s, -s, c, b.x * d, b.y * d);
+      cctx.drawImage(SPRITES[b.emoji], -14, -14, 28, 28);
+    } else {
+      const k = Math.cos(b.rot * 3);
+      cctx.setTransform(c, s, -s * k, c * k, b.x * d, b.y * d);
+      cctx.fillStyle = b.c; cctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+    }
   }
+  cctx.setTransform(d, 0, 0, d, 0, 0);
   if (bits.length) requestAnimationFrame(tick); else { running = false; cctx.clearRect(0, 0, innerWidth, innerHeight); }
 }
 
@@ -483,9 +523,9 @@ const PETS = [
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
   const G = 0.5, SEG = 12;
-  let w, h;
+  let w, h, dpr = 1;
   const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 2);
     w = innerWidth; h = innerHeight;
     cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
@@ -649,13 +689,29 @@ const PETS = [
     ctx.beginPath(); ctx.arc(tip.x, tip.y, f.bw * 0.3, 0, Math.PI * 2); ctx.fill();
   }
 
+  // Each photo is drawn once with its shadow, at the size it's shown, and that sprite
+  // is reused every frame: a canvas shadowBlur per frame was the pets' main cost.
+  // PAD must cover the shadow's blur plus offset.
+  const PAD = 24;
+  const sprite = (p, dw, dh) => {
+    const key = dw + "x" + dpr;
+    if (p.spriteKey !== key) {
+      const c = p.sprite || (p.sprite = document.createElement("canvas")), x = c.getContext("2d");
+      c.width = Math.ceil((dw + 2 * PAD) * dpr); c.height = Math.ceil((dh + 2 * PAD) * dpr);
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.shadowColor = "rgba(0,0,30,.35)"; x.shadowBlur = 12; x.shadowOffsetY = 6;
+      x.drawImage(p.img, PAD, PAD, dw, dh);
+      p.spriteKey = key;
+    }
+    return p.sprite;
+  };
+
   function draw(p) {
     if (!p.img.complete || !p.img.naturalWidth) return;
     const [dw, dh] = size(p);
     ctx.save();
     ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.flip * (1 + p.sq), 1 - p.sq);
-    ctx.shadowColor = "rgba(0,0,30,.35)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
-    ctx.drawImage(p.img, -dw / 2, -dh, dw, dh);
+    ctx.drawImage(sprite(p, dw, dh), -dw / 2 - PAD, -dh - PAD, dw + 2 * PAD, dh + 2 * PAD);
     ctx.restore();
     drawHat(p);
   }
