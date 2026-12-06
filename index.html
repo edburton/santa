@@ -260,7 +260,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "522a3ae667b9e3b7", "entries": {"Addy": "GkYrClZTQEMfQUdkU1NCWgRRAFYmAUYk", "Andy": "GkwhHRceEkN7DgtTTxoFVQRJB1NhDQULR11GEhE8", "Angela": "GkwmCwgYFx4SQ2EOBEVCFxJWEVIWWCQdRTg=", "Colin": "GE0tDQpMEB5BESMXU1dTQkoERgFSYTI=", "Ed": "HkZnXV8YEU1FFHVWF1UMVQ5YMgFHElEJVgQWUxRq", "James": "EUMsCxRQXlNDH0FHZl9QERkMXUJVJgADDhZBQRA8", "Oscar": "FFEpAB9QQRBNE0MnRENEEVwJQEJEPwEMFAZGEkUIRwlFVFdUDVdHbg==", "Romy": "CU0uFllbXEMfQUdlV1AHGUMTDVk7AANZRkZHB1UIC1EUag=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "e60770031f278456", "entries": {"Addy": "GkYhHUcaEBVlVVQTUgdQVVlTUBQc", "Andy": "Gkw2FghPEhsXEnhcXwNLGl9YVEwkCkQaBERCWENDEm4=", "Angela": "GkwoFg8AFxQcFxViX1JCEhJHV0BUQi4LFEcx", "Colin": "GE0mCAMARRIbFxJyQVQHVhdLVUBVJk0x", "Ed": "HkYkWFdSW1ESHxFEcVZNWFxQKQsSU0IXVFhVVkIDEGo=", "James": "EUMsARccFBwXFWBZVEJGW1kYVllXJAoIEQBHaw==", "Oscar": "FFEiDxYcFBwXFXJCRkIVV1tLFEZGPRwWFQFFQVlDXxBSUlIJXBVl", "Romy": "CU0uFglfXhUbEBJgUAFXFx4UWlg7AANZFkJFUVFZXlQTOw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -524,7 +524,9 @@ const PETS = [
 ];
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
-  const G = 0.5, SEG = 12;
+  // Hop speeds were tuned at G = 0.5; HOP scales them so a change of G keeps the
+  // same height and length of hop and only changes how quickly it happens.
+  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12;
   let w, h, dpr = 1;
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -596,14 +598,14 @@ const PETS = [
       p.vrot += -p.rot * 0.08; p.vrot *= 0.8;
       if (p.entering && frame > p.nextHop && p.vy === 0) {
         const dir = -p.from;
-        p.vy = -(9 + Math.random() * 2); p.vx = dir * (5 + Math.random());
+        p.vy = -(9 + Math.random() * 2) * HOP; p.vx = dir * (5 + Math.random()) * HOP;
         p.face = dir * p.faces; p.vrot = dir * 0.04;
         p.nextHop = frame + 6;
       } else if (frame > p.nextHop && p.vy === 0) {
         const [dw] = size(p);
         let dir = Math.random() < 0.5 ? -1 : 1;
         if (p.x < dw) dir = 1; else if (p.x > w - dw) dir = -1;
-        p.vy = -(7 + Math.random() * 6); p.vx = dir * (1.5 + Math.random() * 3);
+        p.vy = -(7 + Math.random() * 6) * HOP; p.vx = dir * (1.5 + Math.random() * 3) * HOP;
         p.face = dir * p.faces; p.vrot = dir * 0.03;
         p.nextHop = frame + 70 + Math.random() * 180;
       }
