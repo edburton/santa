@@ -23,7 +23,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: pinch-zoom; } /* a one-finger drag goes to the pets, not a pan */
 body {
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%) fixed;
   color: var(--snow);
@@ -270,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b29234872442fd06", "entries": {"Addy": "GkY2Fg9LGx4TFmpSVhRXUwQGUVEkRjk=", "Angela": "GkwtBAEEERAVEhFmV1ZBQBRCCRBRQi4LFEcx", "Colin": "GE0tDQobEBUSEXZKUlNQFEEHEVNTYTI=", "Ed": "HkYtQVpTQRYUFxB3VUcKDVZaKhMHQBlRW1FdRFcWaQ==", "James": "EUMoAVFOEhtiWlNLF1taFFAKBV5dLxUeRy4=", "Oscar": "FFEgDh4LXBseExZ6RUdHR1cKFxBFPwEMFAYREk5bR1wYVVNXW1xEOQ==", "Romy": "CU0sFwVXVVMRGBgVYVVTV0ZCEFk8BgIXQkFNR1VSUVlVFmk="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "4fbc5a2db2139509", "entries": {"Addy": "GkYhHRZKQkFnBFZEAVNTUVhSVRsc", "Angela": "GkwtBAEER0ROQxczXQURRhFDVkFRTS4LFEcx", "Colin": "GE0jGg1VFEBPFUNwFgdTVRNKVEVaJk0x", "Ed": "HkZmCQ8aF00SRiFTRF9QU1xWMgFGRgELUARBAUBv", "James": "EUMsARdNRE5DFzFbAxESWF0ZV1xYJAoIEQAWOw==", "Oscar": "FFEiDxVRCgNBGUEQJhBHQkBcWUMZPAMRDgdAFUIUXBVaRABTUlxXF20=", "Romy": "CU0uFlgPDEEZQRA3A1VUEx8VX1c7AANZRxIXBVMIXANAbw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -571,7 +571,7 @@ const PETS = [
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
   // Hop speeds were tuned at G = 0.5; HOP scales them so a change of G keeps the
   // same height and length of hop and only changes how quickly it happens.
-  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 1;
+  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 1, ROPE = 1.6;
   let w, h, dpr = 1;
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -626,6 +626,10 @@ const PETS = [
     return [p.x + sx * c - sy * s, p.y + sx * s + sy * c];
   };
   const toWorld = (p, lx, ly) => toScreen(p, lx * p.flip, ly);
+  const toFrame = (p, X, Y) => {
+    const dx = X - p.x, dy = Y - p.y, c = Math.cos(p.rot), s = Math.sin(p.rot);
+    return [(dx * c + dy * s) / (1 + p.sq), (-dx * s + dy * c) / (1 - p.sq)];
+  };
   const hatFrame = p => {
     const [dw, dh] = size(p), t = p.hat.tilt * Math.PI / 180;
     const ax = p.hat.x * dw - dw / 2, ay = p.hat.y * dh - dh;
@@ -634,16 +638,33 @@ const PETS = [
   };
   const rest = (p, f, i) => toWorld(p, f.ax + f.ux * f.H * i / SEG, f.ay + f.uy * f.H * i / SEG);
 
-  let frame = 0;
+  let frame = 0, grab = null; // grab: { p, part: "body" | "bobble", x, y } while a pet is held
   function step(p) {
     const gy = ground() + p.lower * (h - ground());
     if (p.x === null) { if (!p.img.naturalWidth) return; p.x = p.from > 0 ? w + size(p)[0] : -size(p)[0]; p.y = gy; }
-    p.vy += G; p.x += p.vx; p.y += p.vy;
-    if (p.y >= gy) {
+    const held = grab && grab.p === p ? grab.part : null;
+    if (held === "body") {
+      // follows the pointer; the last few steps' speed is what letting go flings
+      const nx = grab.x - grab.ox, ny = Math.min(grab.y - grab.oy, gy);
+      p.vx = nx - p.x; p.vy = ny - p.y; p.x = nx; p.y = ny;
+      grab.v = [...(grab.v || []).slice(-2), [p.vx, p.vy]];
+    } else {
+      p.vy += G; p.x += p.vx; p.y += p.vy;
+    }
+    if (held === "bobble" && p.lchain) {
+      // hung from the bobble: the hat stretches to ROPE times its length, then the body
+      // is pulled along, keeping the pull as velocity so it swings
+      const [ax, ay] = toScreen(p, p.lchain[1].x, p.lchain[1].y), ex = grab.x - ax, ey = grab.y - ay;
+      const d = Math.hypot(ex, ey), max = hatFrame(p).H * ROPE;
+      if (d > max) { const k = (d - max) / d; p.x += ex * k; p.y += ey * k; p.vx = (p.vx + ex * k) * 0.97; p.vy = (p.vy + ey * k) * 0.97; }
+    }
+    if (p.y >= gy && held !== "body") {
       if (p.vy > 3) p.sq = Math.min(0.28, p.vy * 0.018);
       p.y = gy; p.vy = p.vy > 6 ? -p.vy * 0.25 : 0; p.vx *= 0.8;
       p.vrot += -p.rot * 0.08; p.vrot *= 0.8;
-      if (p.entering && frame > p.nextHop && p.vy === 0) {
+      if (held) {
+        // no hopping while held
+      } else if (p.entering && frame > p.nextHop && p.vy === 0) {
         const dir = -p.from;
         p.vy = -(9 + Math.random() * 2) * HOP * p.jump; p.vx = dir * (5 + Math.random()) * HOP;
         p.face = dir * p.faces; p.vrot = dir * 0.04;
@@ -657,7 +678,10 @@ const PETS = [
         p.nextHop = frame + 70 + Math.random() * 180;
       }
     } else {
-      p.vrot += (p.vx * 0.03 - p.rot) * 0.05;
+      // held, it leans towards the pointer (hanging from the bobble) or into the drag
+      const lean = held === "bobble" ? 0.6 * Math.max(-1, Math.min(1, Math.atan2(grab.x - p.x, p.y - grab.y))) : p.vx * 0.03;
+      p.vrot += (lean - p.rot) * 0.05;
+      if (held) p.vrot *= 0.85;
     }
     p.rot += p.vrot;
     p.sq *= 0.85;
@@ -667,7 +691,9 @@ const PETS = [
       const target = p.from > 0 ? w * 0.68 : w * 0.32;
       if (p.from > 0 ? p.x <= target : p.x >= target) { p.entering = false; p.nextHop = frame + 90; }
     } else {
-      p.x = Math.max(dw / 2, Math.min(w - dw / 2, p.x));
+      const x = Math.max(dw / 2, Math.min(w - dw / 2, p.x));
+      if (x !== p.x && !held) p.vx *= -0.5; // flung into a wall
+      p.x = x;
     }
 
     // hat: verlet chain from the brim, stiff at the base and floppy at the tip. It lives
@@ -681,7 +707,9 @@ const PETS = [
     const q = p.prev && p.prev.x !== null ? p.prev : { x: p.x, y: p.y };
     const dx = p.x - q.x, dy = p.y - q.y, [ox, oy] = p.bodyStep || [dx, dy];
     p.bodyStep = [dx, dy];
-    const Ax = dx - ox, Ay = dy - oy, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
+    // clamped so a fast drag can't kick the chain inside out
+    const clampA = v => Math.max(-25, Math.min(25, v));
+    const Ax = clampA(dx - ox), Ay = clampA(dy - oy), cs = Math.cos(p.rot), sn = Math.sin(p.rot);
     // gravity minus the inertial push, turned from screen into the pet frame
     const hx = sn * (0.5 - HAT_INERTIA * Ay) - HAT_INERTIA * cs * Ax, hy = cs * (0.5 - HAT_INERTIA * Ay) + HAT_INERTIA * sn * Ax;
     for (let i = 2; i <= SEG; i++) {
@@ -695,16 +723,28 @@ const PETS = [
     for (let i = 0; i < 2; i++) { const r = lrest(i); Object.assign(p.lchain[i], { x: r[0], y: r[1], px: r[0], py: r[1] }); }
     // Bend limit: keeping point i at least MIN from point i-2 caps each joint at
     // about 20 degrees, so the hat droops in a curve instead of folding back.
-    const MIN = 2 * L * Math.cos(10 * Math.PI / 180);
+    // Held by the bobble: pin the tip to the pointer and pull the chain back towards it
+    // each pass, with every segment stretched alike so the hat thins evenly, not into beads.
+    const pin = held === "bobble" ? toFrame(p, grab.x, grab.y) : null, tip = p.lchain[SEG];
+    const Ls = pin ? Math.max(L, Math.hypot(pin[0] - p.lchain[1].x, pin[1] - p.lchain[1].y) / (SEG - 1)) : L;
+    const MIN = 2 * Ls * Math.cos(10 * Math.PI / 180);
     for (let k = 0; k < 6; k++) {
+      if (pin) {
+        tip.x = pin[0]; tip.y = pin[1];
+        for (let i = SEG - 1; i >= 2; i--) {
+          const a = p.lchain[i + 1], b = p.lchain[i], ex = b.x - a.x, ey = b.y - a.y, d = Math.hypot(ex, ey) || 1;
+          b.x = a.x + ex / d * Ls; b.y = a.y + ey / d * Ls;
+        }
+      }
       for (let i = 2; i <= SEG; i++) {
         const a = p.lchain[i - 1], b = p.lchain[i];
-        const ex0 = b.x - a.x, ey0 = b.y - a.y, d = Math.hypot(ex0, ey0) || 1, m = (d - L) / d;
+        const ex0 = b.x - a.x, ey0 = b.y - a.y, d = Math.hypot(ex0, ey0) || 1, m = (d - Ls) / d;
         b.x -= ex0 * m; b.y -= ey0 * m;
         const o = p.lchain[i - 2], ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey) || 1;
         if (e < MIN) { b.x = o.x + ex / e * MIN; b.y = o.y + ey / e * MIN; }
       }
     }
+    if (pin) { tip.x = pin[0]; tip.y = pin[1]; } // tip.px is last step's pin, so letting go flings it
     p.chain = p.lchain.map(c => { const [x, y] = toScreen(p, c.x, c.y); return { x, y }; });
   }
 
@@ -813,6 +853,65 @@ const PETS = [
     }
     requestAnimationFrame(loop);
   })();
+
+  // Drag and flick. The canvas ignores the pointer (it sits in front of everything), so
+  // presses are hit-tested here and only swallowed when they land on a pet.
+  const alphaAt = (p, u, v) => {
+    if (p.mask === undefined) {
+      try { // a 64px alpha mask, so taps on the transparent corners of the photo pass through
+        const c = document.createElement("canvas"), x = c.getContext("2d");
+        c.width = 64; c.height = Math.round(64 * p.img.naturalHeight / p.img.naturalWidth);
+        x.drawImage(p.img, 0, 0, c.width, c.height);
+        p.mask = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
+      } catch { p.mask = null; } // tainted (file://): fall back to the whole rectangle
+    }
+    if (!p.mask) return true;
+    const { w: mw, h: mh, d } = p.mask;
+    return d[(Math.min(mh - 1, v * mh | 0) * mw + Math.min(mw - 1, u * mw | 0)) * 4 + 3] > 60;
+  };
+  const hit = (X, Y) => {
+    const top = [...pets].reverse(); // the last drawn is on top
+    for (const p of top) {
+      if (p.x === null || !p.chain) continue;
+      const t = p.chain[SEG], r = Math.max(22, hatFrame(p).bw * 0.5 * (p.hat.fur || 1));
+      if (Math.hypot(X - t.x, Y - t.y) < r) return { p, part: "bobble" };
+    }
+    for (const p of top) {
+      if (p.x === null || Math.abs(p.flip) < 0.2) continue;
+      const [dw, dh] = size(p), [fx, fy] = toFrame(p, X, Y), lx = fx / p.flip;
+      if (lx > -dw / 2 && lx < dw / 2 && fy > -dh && fy < 0 && alphaAt(p, lx / dw + 0.5, (fy + dh) / dh)) return { p, part: "body" };
+    }
+    return null;
+  };
+  const root = document.documentElement;
+  let swallow = 0;
+  addEventListener("pointerdown", e => {
+    const g = !grab && hit(e.clientX, e.clientY);
+    if (!g) return;
+    e.preventDefault(); e.stopPropagation();
+    swallow = Date.now();
+    g.p.entering = false;
+    grab = { ...g, id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - g.p.x, oy: e.clientY - g.p.y };
+    root.style.cursor = "grabbing";
+  }, { capture: true });
+  addEventListener("pointermove", e => {
+    if (grab) { if (e.pointerId === grab.id) { grab.x = e.clientX; grab.y = e.clientY; } return; }
+    if (e.pointerType === "mouse") root.style.cursor = hit(e.clientX, e.clientY) ? "grab" : "";
+  });
+  const release = e => {
+    if (!grab || e.pointerId !== grab.id) return;
+    const p = grab.p, cap = v => Math.max(-40, Math.min(40, v));
+    if (grab.v) { // average the last few steps: one step of pointer movement is jittery
+      p.vx = cap(grab.v.reduce((a, v) => a + v[0], 0) / grab.v.length);
+      p.vy = cap(grab.v.reduce((a, v) => a + v[1], 0) / grab.v.length);
+    }
+    p.nextHop = frame + 90;
+    grab = null; root.style.cursor = ""; swallow = Date.now();
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  // the click that follows a grab would otherwise open the present underneath
+  addEventListener("click", e => { if (Date.now() - swallow < 1000) { e.stopPropagation(); e.preventDefault(); swallow = 0; } }, { capture: true });
 
 })();
 </script>
