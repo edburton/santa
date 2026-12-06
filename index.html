@@ -23,7 +23,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; touch-action: pinch-zoom; } /* a one-finger drag goes to the pets, not a pan */
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* a one-finger drag goes to the pets, not a pan */
 body {
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%) fixed;
   color: var(--snow);
@@ -270,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "2c0c1c510d89d782", "entries": {"Addy": "GkY2Fl8aEk8RQWdUVERbWAZVWVUkRjk=", "Angela": "GkwkCgAIXEEcQxMxWlBDEBhJC0NZRi4LFEcx", "Colin": "GE0mCANXEBJPEUF3Q1UFXBkXVk1RJk0x", "Ed": "HkZzB1QaE08VE3MFTVUNUVRdMgFAQ1MLVAZGVBI5", "James": "EUMoAVEeQxIzWARGEVkKGFsIVlZZLxUeRy4=", "Oscar": "FFEiDxVXD1FBHUMXc0IRS0oBW0sSPAMRDgdGEBAUWBddEVIFW1YKFWU=", "Romy": "CU0iClECQkEdQxdiUQNdGUIXV1w7AANZQRdFBVcKW1YSOQ=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "02954e121ee9ea10", "entries": {"Addy": "GkYlF1dXVVQWSREQYwABGQYAU1IgAwFbbQ==", "Angela": "GkwtBAEEQxAVFRY3XlNCEUVJChVQRC4LFEcx", "Colin": "GE0tDQpJEBUVFidDV1ABRUoEFFJVYTI=", "Ed": "HkZiXVRMFkkREHIEEFUMB11fMgFCElpdUQBCVxM4", "James": "EUMoAVEcEhtlXQJCElgLRVsJAF9bLxUeRy4=", "Oscar": "FFEgDh5ZXBsZFEdzQEQWFlwJEhFDPwEMFAZDEk5cQA0RUFAGCldHPA==", "Romy": "CU0iClNTSxcYRRNhUAIAGUNBXl47AANZQ0ZMU1IMX1UTOA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
