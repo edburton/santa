@@ -224,8 +224,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
 .card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .card .btn.in { opacity: 1; pointer-events: auto; }
-.hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform-origin: 50% 85%; animation: rock 2.4s ease-in-out infinite; }
-@keyframes rock { 0%,100% { transform: rotate(-32deg); } 50% { transform: rotate(-16deg); } }
+.hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform: rotate(-24deg); }
 </style>
 </head>
 <body>
@@ -276,7 +275,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "2c94adff518bdf2a", "entries": {"Addy": "GkYhHRBPGRYzAQJGVlBaAAUBV0Mc", "Angela": "Gkw1CgEYEE8ZFjMLBxVBEUgNEAdGDiQdRTg=", "Colin": "GE0tDQpLQRUUQyYUA1RVGBEFE1EEYTI=", "Ed": "HkZ9EFpVE0ZKRhdyWRcID1QNKhNXERlXCQEDFVATZQ==", "James": "EUMsCxRXD1gWTURENlxWS0INCBIDJgADDhZGEBtp", "Oscar": "FFEpAB9XEBsYQUYkFEBCSwcIFRISPwEMFAZBQ05dFQxGBFRSVwxGOw==", "Romy": "CU0uFl4KVxZNREQ1VFZdQkJGXQ87AANZQRdMUgcNCAEXbA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "521445fd440aea83", "entries": {"Addy": "GkYuGFhXQhYYFUQ2UVAQAgQDWlImAUYk", "Angela": "GkwiAU5NFRBjW1VGEkREW0QAEQ5dQGMz", "Colin": "GE0+BgNMEB0UFncUAVVQEBIEFFtWYTI=", "Ed": "HkZ0VlVNFhlGRndVRQ0MB1RcMgFHElJcUVAVARZp", "James": "EUMiFhBUQBMYFBc2DVNHEAgLQVpfKw8GAAdGEGw=", "Oscar": "FFEgDh5cXBMYFBckFkFHQwQJEhhAPwEMFAZGEkZdQF1GBlVXXw9HPA==", "Romy": "CU0sF1JXXVUWGUZGZ1VXBEVHGFw8BgIXFUFFQVJTDwpTFm0="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
