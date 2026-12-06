@@ -270,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "4bb44bc5443087a6", "entries": {"Addy": "GkY2FlkbQBgUQDFQUBRQUVpVAFEkRjk=", "Angela": "GkwmAQgYFk5CFmYNAkZAFENfTFYVWSQdRTg=", "Colin": "GE0mCANREUAYFEAhR1FVVxBLVhRVJk0x", "Ed": "HkZ7EQFVRkBPFRZ3UkVUXgdaKhNREEJXXAcGRlEWbg==", "James": "EUMsCxRRDgMWGEJBZV1TQBBRWUFUJgADDhZAEUBp", "Oscar": "FFEgDh5dDEAYFEAhR0FHQFVUREFFPwEMFAZHQhVdQApDV1VXXF4aag==", "Romy": "CU0oHRZOQhZnAwRQFBITX1ZeDlhyHBkMUgQLWlNAPg=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "1aa473d4dc52a39a", "entries": {"Addy": "GkYuGFwEEhYbE0ZmAQcVUQBRWwAmAUYk", "Angela": "GkwkCgAIX0NNFBVhC1UXFxVCDkdYFS4LFEcx", "Colin": "GE0jGg1QE0MYFxEmRgECURISUkwCJk0x", "Ed": "HkZwDwZRW1JGGERBdlMUX1AHKQtGBBMUVFsBURcGF28=", "James": "EUMoAVEdQUNkXlQXFA0NFVANUlcKLxUeRy4=", "Oscar": "FFExDh9IQ00UFXEWQRcQUF4SE0oRPRwWFQERFghAXxMGVQcMWxA8", "Romy": "CU0sHVUYQxgXETdVAwYVFEFcVwg9AU0KRRQHUl5dAxY5"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -654,7 +654,7 @@ const PETS = [
     if (held === "bobble" && p.lchain) {
       // hung from the bobble: the hat stretches to ROPE times its length, then the body
       // is pulled along, keeping the pull as velocity so it swings
-      const [ax, ay] = toScreen(p, p.lchain[1].x, p.lchain[1].y), ex = grab.x - ax, ey = grab.y - ay;
+      const [ax, ay] = toScreen(p, p.lchain[1].x, p.lchain[1].y), ex = grab.x - ax, ey = Math.min(grab.y, p.y) - ay;
       const d = Math.hypot(ex, ey), max = hatFrame(p).H * ROPE;
       if (d > max) { const k = (d - max) / d; p.x += ex * k; p.y += ey * k; p.vx = (p.vx + ex * k) * 0.97; p.vy = (p.vy + ey * k) * 0.97; }
     }
@@ -725,7 +725,8 @@ const PETS = [
     // about 20 degrees, so the hat droops in a curve instead of folding back.
     // Held by the bobble: pin the tip to the pointer and pull the chain back towards it
     // each pass, with every segment stretched alike so the hat thins evenly, not into beads.
-    const pin = held === "bobble" ? toFrame(p, grab.x, grab.y) : null, tip = p.lchain[SEG];
+    // The bobble can't go below the pet's feet (p.y): pulled further down the hat goes strange.
+    const pin = held === "bobble" ? toFrame(p, grab.x, Math.min(grab.y, p.y)) : null, tip = p.lchain[SEG];
     const Ls = pin ? Math.max(L, Math.hypot(pin[0] - p.lchain[1].x, pin[1] - p.lchain[1].y) / (SEG - 1)) : L;
     const MIN = 2 * Ls * Math.cos(10 * Math.PI / 180);
     for (let k = 0; k < 6; k++) {
