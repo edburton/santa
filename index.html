@@ -224,7 +224,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
 .card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .card .btn.in { opacity: 1; pointer-events: auto; }
-.hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform: rotate(-24deg); }
 </style>
 </head>
 <body>
@@ -258,7 +257,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
     <div class="rays"></div>
     <div class="big" id="big"></div>
     <div class="card" role="dialog" aria-modal="true" aria-live="polite">
-      <div class="hat">🎅</div>
       <div class="lead" id="lead"></div>
       <div class="who" id="who"></div>
       <div class="dish" id="dish">
@@ -275,7 +273,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "521445fd440aea83", "entries": {"Addy": "GkYuGFhXQhYYFUQ2UVAQAgQDWlImAUYk", "Angela": "GkwiAU5NFRBjW1VGEkREW0QAEQ5dQGMz", "Colin": "GE0+BgNMEB0UFncUAVVQEBIEFFtWYTI=", "Ed": "HkZ0VlVNFhlGRndVRQ0MB1RcMgFHElJcUVAVARZp", "James": "EUMiFhBUQBMYFBc2DVNHEAgLQVpfKw8GAAdGEGw=", "Oscar": "FFEgDh5cXBMYFBckFkFHQwQJEhhAPwEMFAZGEkZdQF1GBlVXXw9HPA==", "Romy": "CU0sF1JXXVUWGUZGZ1VXBEVHGFw8BgIXFUFFQVJTDwpTFm0="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "82d29d7cf715c16a", "entries": {"Addy": "GkYuGFVXFxAVRBUxA1MRVgJTVAAmAUYk", "Angela": "GkwoFg8AShBIEhs2WAIVQxFFDEVXFS4LFEcx", "Colin": "GE0tDQpBEEgSGyZFBgdTEUYCRFUEYTI=", "Ed": "HkZqXQlLG0gXQSVWRFkKV1oOMgFKEgdaXAFEBkRq", "James": "EUMoAVEUEkZiUANEQw9ZEVcPUFgKLxUeRy4=", "Oscar": "FFEgDh5RXEYeGUZ1ERNEQlAPQhYSPwEMFAZLEhNbTQwXAQdUXltBbA==", "Romy": "CU0sF19XCFMbSBdBNVZWUEMXFg48BgIXGEEQR18CXg0BFWw="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
