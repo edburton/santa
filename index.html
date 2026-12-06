@@ -260,7 +260,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "fcdbc59ab40810c4", "entries": {"Addy": "GkYrCgUCFkBPFRszB1AQW1BSAVUmAUYk", "Andy": "GkwnFgoKCkBPFRspDVpVQRxXD1U7CwBZBQIWEAxBSkM/", "Angela": "GkwiAU5NRkE2DQJGTUESW0RZRV8GR2Mz", "Colin": "GE0tBwkDDwVATxUbIxBRUVwRQwJBIApONA==", "Ed": "HkYnBwAbQRkZQyFVRVRYVg9bMgEUQwcKBlBKBEBp", "James": "EUM/Ch4fQUhCQWVQBhEUWVYRUg9VJAoIEQBEPg==", "Oscar": "FFEpAB8DEEZOQxd7ExdHQ11dQ0NHPwEMFAYVQxMLF10ZAwNXX1YTbQ==", "Romy": "CU0sFwIaRk5DF2oABVEQHhFfDV09AU0KEhYCBApbXkM/"}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "522a3ae667b9e3b7", "entries": {"Addy": "GkYrClZTQEMfQUdkU1NCWgRRAFYmAUYk", "Andy": "GkwhHRceEkN7DgtTTxoFVQRJB1NhDQULR11GEhE8", "Angela": "GkwmCwgYFx4SQ2EOBEVCFxJWEVIWWCQdRTg=", "Colin": "GE0tDQpMEB5BESMXU1dTQkoERgFSYTI=", "Ed": "HkZnXV8YEU1FFHVWF1UMVQ5YMgFHElEJVgQWUxRq", "James": "EUMsCxRQXlNDH0FHZl9QERkMXUJVJgADDhZBQRA8", "Oscar": "FFEpAB9QQRBNE0MnRENEEVwJQEJEPwEMFAZGEkUIRwlFVFdUDVdHbg==", "Romy": "CU0uFllbXEMfQUdlV1AHGUMTDVk7AANZRkZHB1UIC1EUag=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -515,10 +515,12 @@ function tick() {
 // hat: crown position as a fraction of the image, head tilt (deg, negative leans
 // left), brim width as a fraction of image width. faces: which way the photo
 // looks, so they turn to face where they hop. from: the side they bounce in from
-// (1 = right), enter: seconds after load.
+// (1 = right), enter: seconds after load. lower: how far below the common ground line
+// it stands, as a fraction of the gap under that line, so it reads as nearer.
+// Later pets are drawn in front, so a lower pet should come later.
 const PETS = [
-  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25 }, faces: 1, from: 1, enter: 2 },
-  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28 }, faces: -1, from: -1, enter: 6 },
+  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25 }, faces: 1, from: 1, enter: 2, lower: 0 },
+  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
 ];
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
@@ -585,7 +587,7 @@ const PETS = [
 
   let frame = 0;
   function step(p) {
-    const gy = ground();
+    const gy = ground() + p.lower * (h - ground());
     if (p.x === null) { if (!p.img.naturalWidth) return; p.x = p.from > 0 ? w + size(p)[0] : -size(p)[0]; p.y = gy; }
     p.vy += G; p.x += p.vx; p.y += p.vy;
     if (p.y >= gy) {
