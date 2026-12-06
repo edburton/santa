@@ -164,7 +164,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .stage { position: relative; width: min(420px, 100%); height: min(560px, 88dvh); display: none; }
 .stage.show { display: block; }
 .rays {
-  position: absolute; left: 50%; top: 52%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
+  position: absolute; left: 50%; top: calc(78% - 178px); width: 900px; height: 900px; margin: -450px 0 0 -450px;
   background: repeating-conic-gradient(rgba(255, 220, 120, .22) 0deg 9deg, transparent 9deg 22deg);
   -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%);
   opacity: 0; transform: scale(.2); pointer-events: none; will-change: transform, rotate, opacity;
@@ -173,7 +173,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 @keyframes raysIn { to { opacity: 1; transform: scale(1); } }
 @keyframes spin { to { rotate: 360deg; } }
 
-.big { position: absolute; left: 50%; bottom: 6%; width: 0; height: 0; }
+/* Box (145px tall at scale 2.2) centred on the open card: card bottom 22%, ~356px tall. */
+.big { position: absolute; left: 50%; bottom: calc(22% + 178px - 72px); width: 0; height: 0; }
 .big .gift { position: absolute; left: 0; bottom: 0; transform: translateX(-50%) scale(2.2); transform-origin: 50% 100%; }
 /* will-change keeps the big present from being redrawn on each squash of the shake.
    Only here, once it has landed full size: set during the fly-in, it would be drawn
@@ -272,7 +273,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b0afc49d80018c99", "entries": {"Addy": "GkYnFg5ZD0RPFBs2XVQQUlkBW1gmAUYk", "Angela": "GkwiAU5NQhIzCQJHTURIX0RQTAxcSmMz", "Colin": "GE0mCAMHQ0NKQxZ7Fl1RVBFLAkxaJk0x", "Ed": "HkYtQwIHERYVRBpzUURUCl9VKhMHQkEFC1FcF10SbQ==", "James": "EUMsCxQHXABETxQbNFFXQxFRDRlbJgADDhYWQ0M7", "Oscar": "FFExDh8bEk1GQXZLEUtDVV1LQ0pJPRwWFQFCRwgSCxRbBVtfXhNl", "Romy": "CU0sHQZJQ0pDFmoFX1UQFxgMV1A9AU0KFkUHAApaXkZl"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "a32041c0614c854d", "entries": {"Addy": "GkYhHUMfEhJmVAcQVVBWAVlSUUYc", "Angela": "GkwkCgAIDxEeEBZjDFFFRRQTV0FVEC4LFEcx", "Colin": "GE0mCAMEQBAcFBMhQlNQUENLVEEHJk0x", "Ed": "HkYuQFFRRhNPEBRyVRZUXFIIKhMEQRJTXFQGQ1MTaQ==", "James": "EUMsARcYER4QFmEKV0URXQ0YV1gFJAoIEQBDbg==", "Oscar": "FFExDh8YER4QFnMRRUVCUQ9LFUcUPRwWFQFBRFtEXBEBUVVeWkFl", "Romy": "CU0sFwZWXlEWHUMSZVBTBhgTFAs8BgIXQUBGRVJXCl5RE2k="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
