@@ -270,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "4fbc5a2db2139509", "entries": {"Addy": "GkYhHRZKQkFnBFZEAVNTUVhSVRsc", "Angela": "GkwtBAEER0ROQxczXQURRhFDVkFRTS4LFEcx", "Colin": "GE0jGg1VFEBPFUNwFgdTVRNKVEVaJk0x", "Ed": "HkZmCQ8aF00SRiFTRF9QU1xWMgFGRgELUARBAUBv", "James": "EUMsARdNRE5DFzFbAxESWF0ZV1xYJAoIEQAWOw==", "Oscar": "FFEiDxVRCgNBGUEQJhBHQkBcWUMZPAMRDgdAFUIUXBVaRABTUlxXF20=", "Romy": "CU0uFlgPDEEZQRA3A1VUEx8VX1c7AANZRxIXBVMIXANAbw=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "4bb44bc5443087a6", "entries": {"Addy": "GkY2FlkbQBgUQDFQUBRQUVpVAFEkRjk=", "Angela": "GkwmAQgYFk5CFmYNAkZAFENfTFYVWSQdRTg=", "Colin": "GE0mCANREUAYFEAhR1FVVxBLVhRVJk0x", "Ed": "HkZ7EQFVRkBPFRZ3UkVUXgdaKhNREEJXXAcGRlEWbg==", "James": "EUMsCxRRDgMWGEJBZV1TQBBRWUFUJgADDhZAEUBp", "Oscar": "FFEgDh5dDEAYFEAhR0FHQFVUREFFPwEMFAZHQhVdQApDV1VXXF4aag==", "Romy": "CU0oHRZOQhZnAwRQFBITX1ZeDlhyHBkMUgQLWlNAPg=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -762,15 +762,19 @@ const PETS = [
       }
     }
     samples.push([ch[n].x, ch[n].y, 2, 1]);
-    // Circles near the base would bulge below the brim, so clip those to above it.
+    // Circles near the base would bulge below the brim, so those centred above it are
+    // clipped to above it. Ones centred below are the hat pulled down over the brim and
+    // are drawn whole: clipping them too cuts the hat in two.
+    const [Ax, Ay] = toWorld(p, f.ax, f.ay), [Bx, By] = toWorld(p, f.ax + f.ux, f.ay + f.uy);
+    for (const sm of samples) sm.push(sm[3] < 0.3 && (sm[0] - Ax) * (Bx - Ax) + (sm[1] - Ay) * (By - Ay) > -0.5);
     const K = f.bw * 20;
     const clipAboveBrim = () => {
       const q = [[-K, 0], [K, 0], [K, K], [-K, K]].map(([s, u]) => toWorld(p, f.ax + f.rx * s + f.ux * u, f.ay + f.ry * s + f.uy * u));
       ctx.beginPath(); ctx.moveTo(...q[0]); q.slice(1).forEach(pt => ctx.lineTo(...pt)); ctx.clip();
     };
-    const circles = (pad, base) => {
+    const circles = (pad, clipped) => {
       ctx.beginPath();
-      for (const [x, y, r, T] of samples) if ((T < 0.3) === base) { ctx.moveTo(x + r + pad, y); ctx.arc(x, y, r + pad, 0, Math.PI * 2); }
+      for (const [x, y, r, , c] of samples) if (c === clipped) { ctx.moveTo(x + r + pad, y); ctx.arc(x, y, r + pad, 0, Math.PI * 2); }
       ctx.fill();
     };
     for (const [colour, pad] of [["#9c0718", 2], ["#e0122b", 0]]) {
