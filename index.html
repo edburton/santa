@@ -258,7 +258,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "9adf6e6b2b8dcfbd", "entries": {"Addy": "GkY2FlQYRkoWR2QHVkJbBQEEAwMkRjk=", "Andy": "GkwnFlUICkQaRRQqXQxdHU4BDgU7CwBZWgAWFFkRRUBv", "Angela": "GkwiAU5NGUM2CVcWQkJCDUwFFwkHF2Mz", "Colin": "GE0tBwlcDQVEGkUUIEAHWQBDFQMRIApONA==", "Ed": "HkZ2EgcHREcaQhAhWREPDwQIKhNcE0QFXgBTEVdAZQ==", "James": "EUMsCxdAQ0hGFDVfBUFCUQpDBA4FJAoIEQAbPA==", "Oscar": "FFEiBRZAQ0hGFCdEF0ERXQgQRhEUPRwWFQEZFg0SXkVUA1ENVkY+", "Romy": "CU0nGFQEF0QaRRQxUwVdREVGDQo7AANZShURAFAMWAUQPw=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "38bd4562bc302e09", "entries": {"Addy": "GkYuGF5dEUYYFRRgBwcTU1MHUlgmAUYk", "Andy": "GkwlF1RdDgUWGRYQKgxdVUtIV1UgFAEdE1sDFkZaQkFAPg==", "Angela": "GkwoFg8AQRpORBZnWVMRFxNAXRFRTS4LFEcx", "Colin": "GE0+BgNKGk5EFndEVwMHE0NTEFNcYTI=", "Ed": "HkZyVgYdFhkWECECRlxbA1xWMgFBGAEMUVBFV0A+", "James": "EUMuCh9aVkBIFBdmWwUQE1lcRVJVKw8GAAdAGj8=", "Oscar": "FFEiBRZKGk5EFndERxEQVlxBRUNJPRwWFQETTwsQXBVUUwEMXRJv", "Romy": "CU0oHREUQkZnVFFXQkUTX1wMX1dyHBkMVV4LClMXaw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -518,8 +518,8 @@ function tick() {
 // it stands, as a fraction of the gap under that line, so it reads as nearer.
 // Later pets are drawn in front, so a lower pet should come later.
 const PETS = [
-  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.88 }, faces: 1, from: 1, enter: 2, lower: 0 },
-  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.105, tilt: -8, w: 0.28, fur: 1.4, len: 1.25, sag: -0.4 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
+  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.8 }, faces: 1, from: 1, enter: 2, lower: 0 },
+  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.105, tilt: -8, w: 0.28, fur: 1.4, len: 1.35, sag: -0.4 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
 ];
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
