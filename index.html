@@ -94,9 +94,11 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 }
 /* The bow is drawn in the ribbon colour; folds and highlights are translucent black
    and white over it, so it works for any --r. bottom puts the knot just above the
-   lid's top edge (lid top is 84px up; the knot centre is 22px above the svg bottom). */
-.gift .bow { position: absolute; left: 50%; bottom: 65px; width: 72px; height: 52px; margin-left: -36px;
-  overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+   lid's top edge (lid top is 84px up; the knot centre is 38px above the svg bottom).
+   The svg must be tall enough to hold the tails: an animated svg is clipped to its
+   box, which cut them short while the lid went back on. */
+.gift .bow { position: absolute; left: 50%; bottom: 49px; width: 72px; height: 68px; margin-left: -36px;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
 .bow .rib { fill: var(--r); stroke: rgba(0,0,0,.28); stroke-width: 1.2; stroke-linejoin: round; }
 .bow .fold { fill: rgba(0,0,0,.2); }
 .bow .shine { fill: rgba(255,255,255,.4); }
@@ -267,7 +269,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "2c0e458ba45d2317", "entries": {"Addy": "GkY2Fl8aEkkUF2oHBRRWBVBRUFAkRjk=", "Angela": "GkwkCgAIXEEcRRZnVwMSQBUUXUdQQy4LFEcx", "Colin": "GE0tDQpLQRxFFndKBwBQFRdTRlJSYTI=", "Ed": "HkZ4Al0ARxcUQkN3VBFeWldbKhNXERAGXFBdEQQWaA==", "James": "EUMiFhBTERJJFBdoCwZHFQ1cE1NbKw8GAAdBQW0=", "Oscar": "FFEiDxVXD1FHGBUaIBNBRhdXX0IXPAMRDgdGEBASXUFQQgNVVgtcEWw=", "Romy": "CU0oHRBPEEdnVF8HQRIVC1xaXllyHBkMVAVZC1MXZQ=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "c55e9add9a607e2f", "entries": {"Addy": "GkYnFg9cW0cVQUY2XAUWU1YHUAcmAUYk", "Angela": "GkwoFg8AERcZRRszCwVKFRZAWBFTEi4LFEcx", "Colin": "GE0mCAMGRhdJGUMmFlwAUhBEBEcFJk0x", "Ed": "HkYiW1IAVQBGSBlDdVFCCVsAKQsUUEdFWgkBAUoEFG0=", "James": "EUMoAVFPFRc1UAYXRFAPFlJbBFwNLxUeRy4=", "Oscar": "FFExDh8aFxlFGyMWEUoSU1xERUEWPRwWFQFDQlwRUUEGBVoOWBJq", "Romy": "CU0sHQdMF0kZQzcFXgQWFhcKXA89AU0KF0BTA1APA0Zk"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -286,9 +288,8 @@ function decode(name) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-// Tails first, then loops, then the knot on top. The tails hang below the
-// viewBox (the svg has overflow: visible) and down over the box front.
-const BOW = `<svg class="bow" viewBox="0 0 72 52" aria-hidden="true">
+// Tails first, then loops, then the knot on top.
+const BOW = `<svg class="bow" viewBox="0 0 72 68" aria-hidden="true">
   <path class="rib" d="M33 31 L17 63 L23 59.5 L26 66 L37 32 Z"/>
   <path class="rib" d="M39 31 L55 63 L49 59.5 L46 66 L35 32 Z"/>
   <path class="fold" d="M39 31 L55 63 L49 59.5 L46 66 L35 32 Z"/>
