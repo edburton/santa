@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "d0d7d28cd8122080", "entries": {"Addy": "GkYuGAlVFxVIEhoxAVwRUVNSWlEmAUYk", "Angela": "GkwoFg8AFhJIF0ZgVwIXTBFCXURZRC4LFEcx", "Colin": "GE0pDUxIEEZ1FldZB0RLUEdRVRpt", "Ed": "HkY2XwlORh4YQSdZRF5bVlRfMgEWEAdfAVdLBkZl", "James": "EUMsCxQBXAUVSBIaMw1fQhJbXhhSJgADDhYQQ0Zq", "Oscar": "FFEgDh4NXkYbRBB6ERFLQldeQxhDPwEMFAYXEBNeEFoYAQVbXlwQbQ==", "Romy": "CU0sHQBJRhtEEGsCA10RFBJfVlk9AU0KEEUCUQ1cX0E5"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "e3d9ad9dfc1953f1", "entries": {"Addy": "GkYnFglaChtNRBs2AwcRWlRRBFAmAUYk", "Angela": "GkwtBAEEFhFIGUM2VgUVFxFJWkcHRS4LFEcx", "Colin": "GE0tBwkAXwUbTUQbJhQGUF0VQAdEIApONA==", "Ed": "HkY3XAlAQ0gZRiUCRFVcVQpeMgEXEwdRBAFKAUQ+", "James": "EUMiFhAEQUYVQUZpDQEQEVBbEwRdKw8GAAcWETk=", "Oscar": "FFEmBVBJE0Z7ExFKFwMPQhlGQxReOgcQQQUMRwwZAwVaCwhBbA==", "Romy": "CU0sHQFKRhVBRmoFAQYRHxVcCFg9AU0KEUYCXwgKXkY7"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -778,13 +778,13 @@ const PETS = [
     drawHat(p);
   }
 
-  // Physics runs at a fixed 60 steps a second, so 120 Hz screens don't double the speed.
+  // Physics runs at a fixed 45 steps a second whatever the screen rate; fewer steps is slow motion.
   // Each frame draws a blend of the last two steps, weighted by how far it falls between
   // them; without that a 120 Hz screen only moves the pets every other frame. KEYS must
   // list every pet field draw() reads that step() changes.
   const KEYS = ["x", "y", "rot", "flip", "sq"];
   const snap = p => ({ ...Object.fromEntries(KEYS.map(k => [k, p[k]])), chain: p.chain && p.chain.map(c => [c.x, c.y]) });
-  const STEP = 1000 / 60;
+  const STEP = 1000 / 45;
   let last = performance.now(), acc = 0;
   (function loop(now = last) {
     acc = Math.min(acc + now - last, 250); last = now;
