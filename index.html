@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Super Secret Santa</title>
+<title>Secret Santa</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,7 +55,6 @@ h1::after {
   animation: shimmer 5s linear infinite;
 }
 @keyframes shimmer { to { background-position: -250% 0; } }
-.year { font-weight: 900; letter-spacing: .5em; font-size: clamp(10px, 1.7vh, 14px); color: #bcd3ff; margin-top: min(8px, 1vh); padding-left: .5em; }
 .prompt { margin: min(22px, 2vh) auto 0; font-size: clamp(13px, min(4.5vw, 2.6vh), 22px); font-weight: 800; max-width: 30em; }
 
 /* ---------- presents grid ---------- */
@@ -214,8 +213,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 
 
 <header>
-  <h1 data-text="Super Secret Santa">Super Secret Santa</h1>
-  <div class="year">CHRISTMAS ✦ 2026</div>
+  <h1 data-text="Secret Santa">Secret Santa</h1>
   <p class="prompt">Tap your present to reveal your secret mission</p>
 </header>
 
@@ -260,7 +258,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "e60770031f278456", "entries": {"Addy": "GkYhHUcaEBVlVVQTUgdQVVlTUBQc", "Andy": "Gkw2FghPEhsXEnhcXwNLGl9YVEwkCkQaBERCWENDEm4=", "Angela": "GkwoFg8AFxQcFxViX1JCEhJHV0BUQi4LFEcx", "Colin": "GE0mCAMARRIbFxJyQVQHVhdLVUBVJk0x", "Ed": "HkYkWFdSW1ESHxFEcVZNWFxQKQsSU0IXVFhVVkIDEGo=", "James": "EUMsARccFBwXFWBZVEJGW1kYVllXJAoIEQBHaw==", "Oscar": "FFEiDxYcFBwXFXJCRkIVV1tLFEZGPRwWFQFFQVlDXxBSUlIJXBVl", "Romy": "CU0uFglfXhUbEBJgUAFXFx4UWlg7AANZFkJFUVFZXlQTOw=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "aa308fffe2677419", "entries": {"Addy": "GkYrCgIAQRIURkQ0AFYWVFZWU1gmAUYk", "Andy": "GkwuGAwEQBIURkQuClxTThpTXVg7CwBZAgBBQlcSFUQ4", "Angela": "GkwmCwgYQ00TEmoJBxUREkZYQ1VFViQdRTg=", "Colin": "GE0pDUxNQRFySgMHAkVBV0JUURNk", "Ed": "HkYgBVdJGkpGRCZTQ1teUl1WMgETQVBYXQMVA0dv", "James": "EUMuCh8IDxEcGEQ2DwJBFl5ZFFNVKw8GAAcSQ24=", "Oscar": "FFExDh8YQx8QGiQUExZBU1tEFEJJPRwWFQFBFlpEUEYEBwZdWBVq", "Romy": "CU0sFwYEX1EaSkZENlNRUhcSEVY8BgIXQRJHRV4ADwgCEGs="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
