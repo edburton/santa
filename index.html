@@ -40,7 +40,7 @@ canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 /* ---------- header ---------- */
 header { position: relative; z-index: 5; flex: none; text-align: center; padding: 0 16px; margin-top: min(36px, 4vh); }
 h1 {
-  font-family: "Mountains of Christmas", cursive; font-weight: 700;
+  font-weight: 700;
   font-size: clamp(28px, min(12vw, 8vh), 96px); line-height: .95; margin: 0; text-wrap: balance;
   position: relative; color: transparent;
   text-shadow: 0 3px 0 #7a1b00, 0 0 18px rgba(255, 211, 77, .45);
@@ -68,7 +68,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   width: calc(var(--cols, 4) * 132px + (var(--cols, 4) - 1) * 18px);
   flex: none; transform: scale(var(--s, 1)); }
 .present {
-  --c: var(--red); --r: var(--gold);
   width: 132px; appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit;
   display: flex; flex-direction: column; align-items: center;
   animation: drop .8s cubic-bezier(.3, 1.6, .5, 1) both, bob 3s ease-in-out infinite;
@@ -80,23 +79,22 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .present:hover .gift, .present:focus-visible .gift { animation: wiggle .5s ease-in-out; }
 @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg) scale(1.05); } 75% { transform: rotate(7deg) scale(1.05); } }
 
-.gift { position: relative; width: 104px; height: 100px; }
-.gift .box, .gift .lid { position: absolute; left: 50%; transform: translateX(-50%); background: var(--c); }
+.gift { position: relative; width: 104px; height: 100px;
+  --band: linear-gradient(90deg, transparent calc(50% - 6px), var(--r) 0 calc(50% + 6px), transparent 0); }
+.gift .box, .gift .lid { position: absolute; left: 50%; transform: translateX(-50%); }
 .gift .box {
   bottom: 0; width: 92px; height: 66px; border-radius: 4px 4px 8px 8px;
   background:
-    linear-gradient(90deg, transparent 40px, var(--r) 40px, var(--r) 52px, transparent 52px),
+    var(--band),
     /* horizontal band, centred on the face above the shaded bottom 10px */
     linear-gradient(180deg, transparent calc(42% - 6px), var(--r) 0 calc(42% + 6px), transparent 0),
-    var(--paper),
-    var(--c);
+    var(--paper), var(--c);
   box-shadow: inset 0 -10px 0 rgba(0,0,0,.18), 0 8px 18px rgba(0,0,0,.4);
 }
-/* The bow is drawn in the ribbon colour; folds and highlights are translucent black
-   and white over it, so it works for any --r. bottom puts the knot just above the
-   lid's top edge (lid top is 84px up; the knot centre is 38px above the svg bottom).
-   The svg must be tall enough to hold the tails: an animated svg is clipped to its
-   box, which cut them short while the lid went back on. */
+/* Folds and highlights are translucent over the ribbon colour, so any --r works.
+   bottom + 38px (the knot centre in the viewBox) puts the knot just above the lid
+   top at 84px. The svg must be tall enough to hold the tails: an animated svg is
+   clipped to its box. */
 .gift .bow { position: absolute; left: 50%; bottom: 49px; width: 72px; height: 68px; margin-left: -36px;
   filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
 .bow .rib { fill: var(--r); stroke: rgba(0,0,0,.28); stroke-width: 1.2; stroke-linejoin: round; }
@@ -104,7 +102,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .bow .shine { fill: rgba(255,255,255,.4); }
 .gift .lid {
   bottom: 62px; width: 96px; height: 22px; border-radius: 5px;
-  background: linear-gradient(90deg, transparent calc(50% - 6px), var(--r) 0 calc(50% + 6px), transparent 0), var(--paper), var(--c);
+  background: var(--band), var(--paper), var(--c);
   box-shadow: inset 0 -5px 0 rgba(0,0,0,.2), inset 0 4px 0 rgba(255,255,255,.18);
 }
 .tag {
@@ -143,7 +141,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
 .confirm .eyes { font-size: 54px; line-height: 1; animation: peek 1.4s ease-in-out infinite; display: inline-block; }
 @keyframes peek { 0%,100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
-.confirm h2 { font-family: "Mountains of Christmas", cursive; font-size: 34px; margin: 10px 0 6px; color: var(--red); }
+.confirm h2 { font-size: 34px; margin: 10px 0 6px; color: var(--red); }
 .confirm p { margin: 0 0 20px; font-weight: 700; color: #6b4a2f; }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btn {
@@ -201,7 +199,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 @keyframes cardUp { to { opacity: 1; transform: translate(-50%, 0) scale(1); bottom: 22%; } }
 .card .lead { font-weight: 800; font-size: 17px; color: #6b4a2f; margin: 10px 0 2px; }
 .card .who {
-  font-family: "Mountains of Christmas", cursive; font-weight: 700; font-size: clamp(46px, 13vw, 64px);
+  font-weight: 700; font-size: clamp(46px, 13vw, 64px);
   color: var(--red); line-height: 1.05; margin: 2px 0 10px; min-height: 1.05em;
   text-shadow: 0 3px 0 rgba(0,0,0,.12);
 }
@@ -216,12 +214,10 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .card .btn.in { opacity: 1; pointer-events: auto; }
 .hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform: rotate(-24deg); }
-
 </style>
 </head>
 <body>
 <canvas id="snow" class="fx"></canvas>
-
 
 <header>
   <h1 data-text="Secret Santa">Secret Santa</h1>
@@ -233,7 +229,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <div class="ground" aria-hidden="true">
   <svg viewBox="0 0 1200 150" preserveAspectRatio="none">
     <path d="M0 88 C 250 74 450 98 700 88 S 1050 76 1200 82 V150 H0z" fill="#ffffff"/>
-    <path d="M0 112 C 300 104 650 120 1200 108 V150 H0z" fill="#ffffff"/>
   </svg>
 </div>
 <canvas id="pets" class="fx"></canvas>
@@ -269,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "c55e9add9a607e2f", "entries": {"Addy": "GkYnFg9cW0cVQUY2XAUWU1YHUAcmAUYk", "Angela": "GkwoFg8AERcZRRszCwVKFRZAWBFTEi4LFEcx", "Colin": "GE0mCAMGRhdJGUMmFlwAUhBEBEcFJk0x", "Ed": "HkYiW1IAVQBGSBlDdVFCCVsAKQsUUEdFWgkBAUoEFG0=", "James": "EUMoAVFPFRc1UAYXRFAPFlJbBFwNLxUeRy4=", "Oscar": "FFExDh8aFxlFGyMWEUoSU1xERUEWPRwWFQFDQlwRUUEGBVoOWBJq", "Romy": "CU0sHQdMF0kZQzcFXgQWFhcKXA89AU0KF0BTA1APA0Zk"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "35186d4f67bfbe3c", "entries": {"Addy": "GkYrClBUQxoaRBY0U1NCBQMHUQImAUYk", "Angela": "GkwmAQgYERkRGmQLVRVCFxIJFgRHDCQdRTg=", "Colin": "GE0+BgNKFx0YFCZGA1dTQhUDEFAGYTI=", "Ed": "HkZyW1ZdWgUWShYVIQcXCVoFKQtEUEMYVQxRA0VSQDs=", "James": "EUMoAVEfFRNoXwNHRl9ZQgQOBF0ILxUeRy4=", "Oscar": "FFEgDh5aWxMUFkZ2FENEEQMOFhMQPwEMFAZAFUZRQgwUBFdUDQhAOA==", "Romy": "CU0nGF5QQhoaRBY1V1AHRkRFXA07AANZQEFEXlANWgEUag=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -317,12 +312,15 @@ const PAPERS = [
 ];
 // Pattern ink: faint white, except where white wouldn't show.
 const PAPER_INK = { "#f4f8ff": "rgba(70,95,150,.14)" };
+// The reveal clones the tapped gift, so everything about its look lives here.
 function giftHTML(c, r, paper) {
   return `<div class="gift" style="--c:${c};--r:${r};--pc:${PAPER_INK[c] || "rgba(255,255,255,.25)"};--paper:${paper}"><div class="box"></div><div class="lid"></div>${BOW}</div>`;
 }
 
+const $ = id => document.getElementById(id);
+
 // ---------- grid ----------
-const grid = document.getElementById("grid");
+const grid = $("grid");
 DATA.names.forEach((name, i) => {
   const [c, r] = COLOURS[i % COLOURS.length], paper = PAPERS[i % PAPERS.length];
   const b = document.createElement("button");
@@ -330,7 +328,7 @@ DATA.names.forEach((name, i) => {
   b.style.setProperty("--in", (0.15 + i * 0.12) + "s");
   b.innerHTML = giftHTML(c, r, paper) + `<div class="tag"></div>`;
   b.querySelector(".tag").textContent = name;
-  b.addEventListener("click", () => b.classList.contains("locked") ? refuse(b) : ask(name, c, r, paper, b));
+  b.addEventListener("click", () => b.classList.contains("locked") ? refuse(b) : ask(name, b));
   grid.appendChild(b);
 });
 
@@ -340,21 +338,29 @@ function refuse(el) {
     { duration: 500, easing: "ease-out" });
 }
 
+// Lock every present but `keep` (none: unlock all).
+function lockOthers(keep) {
+  for (const p of grid.children) {
+    const on = !!keep && p !== keep;
+    p.classList.toggle("locked", on);
+    if (on) p.setAttribute("aria-disabled", "true"); else p.removeAttribute("aria-disabled");
+  }
+}
+
 // ---------- reveal flow ----------
-const overlay = document.getElementById("overlay");
-const confirmBox = document.getElementById("confirm");
-const stage = document.getElementById("stage");
+const overlay = $("overlay"), confirmBox = $("confirm"), stage = $("stage");
+const big = $("big"), done = $("done"), dishEl = $("dish"), who = $("who");
 let current = null;
 const timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-function ask(name, c, r, paper, el) {
-  current = { name, c, r, paper, el };
-  document.getElementById("confirmTitle").textContent = `Are you really ${name}?`;
+function ask(name, el) {
+  current = { name, el };
+  $("confirmTitle").textContent = `Are you really ${name}?`;
   confirmBox.style.display = "";
   stage.className = "stage";
   overlay.classList.add("show");
-  document.getElementById("yes").focus();
+  $("yes").focus();
 }
 
 const anims = [];
@@ -364,7 +370,7 @@ const anim = (el, frames, opts) => { const a = el.animate(frames, opts); anims.p
 // middle. Both transforms pivot on the bottom centre (transform-origin 50% 100%).
 function flyFrames() {
   const from = current.el.querySelector(".gift").getBoundingClientRect();
-  const dest = document.querySelector("#big .gift").getBoundingClientRect();
+  const dest = big.firstChild.getBoundingClientRect();
   const s = from.width / 104;
   const dx = (from.left + from.width / 2) - (dest.left + dest.width / 2), dy = from.bottom - dest.bottom;
   return [
@@ -383,71 +389,67 @@ function close() {
   if (current) { current.el.querySelector(".gift").style.visibility = ""; current.el.focus(); }
 }
 // "Oops, no" on the already-ticked present undoes the claim, so a wrong tap can be fixed.
-document.getElementById("no").onclick = () => {
-  if (current && current.el.classList.contains("opened")) {
-    current.el.classList.remove("opened");
-    grid.querySelectorAll(".present").forEach(p => { p.classList.remove("locked"); p.removeAttribute("aria-disabled"); });
-  }
+$("no").onclick = () => {
+  if (current && current.el.classList.contains("opened")) { current.el.classList.remove("opened"); lockOthers(null); }
   close();
 };
 // "Got it" plays the opening backwards: card down, lid back on, present flies home.
-document.getElementById("done").onclick = () => {
-  const done = document.getElementById("done");
+done.onclick = () => {
   done.classList.remove("in");
   const keep = { duration: 0, fill: "forwards" };
-  const big = document.querySelector("#big .gift");
+  const gift = big.firstChild;
   anim(stage.querySelector(".card"), [{ opacity: 0, transform: "translate(-50%, 40%) scale(.2)" }], { ...keep, duration: 450, easing: "ease-in" });
   anim(stage.querySelector(".rays"), [{ opacity: 0 }], { ...keep, duration: 500 });
   const lidFrom = { transform: "translate(60px, -260px) rotate(200deg)", opacity: 0 };
-  anim(big.querySelector(".lid"), [lidFrom, { transform: "translateX(-50%)", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
-  anim(big.querySelector(".bow"), [lidFrom, { transform: "none", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+  anim(gift.querySelector(".lid"), [lidFrom, { transform: "translateX(-50%)", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+  anim(gift.querySelector(".bow"), [lidFrom, { transform: "none", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
   const f = flyFrames();
-  anim(big, [f[3], { ...f[2], offset: 0.15 }, f[1], f[0]], { ...keep, duration: 650, delay: 900, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  anim(gift, [f[3], { ...f[2], offset: 0.15 }, f[1], f[0]], { ...keep, duration: 650, delay: 900, easing: "cubic-bezier(.4, 0, .3, 1)" });
   later(1550, () => {
     current.el.querySelector(".gift").style.visibility = "";
     current.el.classList.add("opened");
-    grid.querySelectorAll(".present").forEach(p => {
-      if (p !== current.el) { p.classList.add("locked"); p.setAttribute("aria-disabled", "true"); }
-    });
+    lockOthers(current.el);
     anim(overlay, [{ opacity: 0 }], { ...keep, duration: 300 }).finished.then(close);
   });
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.classList.contains("show")) close(); });
 
-document.getElementById("yes").onclick = () => {
-  const { name, c, r, paper } = current;
+$("yes").onclick = () => {
+  const { name, el } = current;
   const [to, dish] = decode(name);
   confirmBox.style.display = "none";
-  document.getElementById("big").innerHTML = giftHTML(c, r, paper);
-  document.getElementById("lead").textContent = `${name}, you are Secret Santa for…`;
-  const who = document.getElementById("who");
-  who.innerHTML = "";
-  [...to].forEach(ch => { const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch; who.appendChild(s); });
-  document.getElementById("what").textContent = dish;
+  big.replaceChildren(el.querySelector(".gift").cloneNode(true));
+  $("lead").textContent = `${name}, you are Secret Santa for…`;
+  // A plain space would collapse between the inline-block letters.
+  who.replaceChildren(...[...to].map(ch => Object.assign(document.createElement("span"), { textContent: ch === " " ? "\u00a0" : ch })));
+  $("what").textContent = dish;
   const lower = dish.toLowerCase();
-  document.getElementById("plate").textContent = (DISH_EMOJI.find(([k]) => lower.includes(k)) || [0, "🍽️"])[1];
-  const dishEl = document.getElementById("dish"), done = document.getElementById("done");
+  $("plate").textContent = (DISH_EMOJI.find(([k]) => lower.includes(k)) || [0, "🍽️"])[1];
   dishEl.classList.remove("in"); done.classList.remove("in");
 
   stage.className = "stage show";
   // Lift the tapped present out of the grid and hide the original.
   const frames = flyFrames();
-  current.el.querySelector(".gift").style.visibility = "hidden";
-  anim(document.querySelector("#big .gift"), frames, { duration: 650, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  el.querySelector(".gift").style.visibility = "hidden";
+  anim(big.firstChild, frames, { duration: 650, easing: "cubic-bezier(.4, 0, .3, 1)" });
   later(750, () => stage.classList.add("shaking"));
   later(2600, () => {
     stage.classList.remove("shaking");
     stage.classList.add("opened");
-    const rect = document.getElementById("big").getBoundingClientRect();
+    const rect = big.getBoundingClientRect();
     burst(rect.left, rect.top - 120, 220);
   });
   const letters = who.querySelectorAll("span");
   letters.forEach((s, i) => later(3300 + i * 110, () => s.classList.add("in")));
   const after = 3300 + letters.length * 110 + 400;
-  later(after, () => { burst(innerWidth / 2, innerHeight * 0.35, 140); });
+  later(after, () => burst(innerWidth / 2, innerHeight * 0.35, 140));
   later(after + 700, () => dishEl.classList.add("in"));
   later(after + 1600, () => done.classList.add("in"));
 };
+
+// Snow and confetti scale each frame's movement by its length (in 60 Hz frames), so a
+// 120 Hz screen doesn't run them double speed. Capped so a stalled tab doesn't leap.
+const frameScale = (now, prev) => Math.max(0, Math.min(3, (now - prev) / (1000 / 60)));
 
 // ---------- stars and snow ----------
 // One canvas at 1x: soft dots don't need retina pixels, and 1x is a quarter of the
@@ -470,9 +472,10 @@ document.getElementById("yes").onclick = () => {
       d: 2 + Math.random() * 4, ph: Math.random() * 5 }));
   };
   resize(); addEventListener("resize", resize);
-  let t = 0;
-  (function frame(now = performance.now()) {
-    t += .01;
+  let t = 0, prev = performance.now();
+  (function frame(now = prev) {
+    const k = frameScale(now, prev); prev = now;
+    t += .01 * k;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#fff";
     for (const s of stars) {
@@ -486,8 +489,8 @@ document.getElementById("yes").onclick = () => {
       ctx.globalAlpha = .35 + (b + .5) / BANDS * .6;
       ctx.beginPath();
       for (const f of bands[b]) {
-        f.y += f.s; f.a += .01;
-        f.x += Math.sin(f.a) * .5 + drift;
+        f.y += f.s * k; f.a += .01 * k;
+        f.x += (Math.sin(f.a) * .5 + drift) * k;
         if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
         ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       }
@@ -499,7 +502,7 @@ document.getElementById("yes").onclick = () => {
 
 // ---------- confetti ----------
 const cc = document.getElementById("confetti"), cctx = cc.getContext("2d");
-let bits = [], running = false, cdpr = 1;
+let bits = [], running = false, cdpr = 1, lastTick = 0;
 function sizeConfetti() {
   cdpr = Math.min(devicePixelRatio || 1, 2);
   cc.width = innerWidth * cdpr; cc.height = innerHeight * cdpr; cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
@@ -521,15 +524,16 @@ function burst(x, y, n) {
       w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, c: CONF[i % CONF.length], life: 1,
       emoji: Math.random() < .12 ? SHAPES[i % SHAPES.length] : null });
   }
-  if (!running) { running = true; requestAnimationFrame(tick); }
+  if (!running) { running = true; lastTick = performance.now(); requestAnimationFrame(tick); }
 }
-function tick() {
-  const d = cdpr;
+function tick(now) {
+  const d = cdpr, k = frameScale(now, lastTick), damp = .985 ** k;
+  lastTick = now;
   cctx.setTransform(d, 0, 0, d, 0, 0);
   cctx.clearRect(0, 0, innerWidth, innerHeight);
   bits = bits.filter(b => b.life > 0 && b.y < innerHeight + 40);
   for (const b of bits) {
-    b.vy += .28; b.vx *= .985; b.vy *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .005;
+    b.vy += .28 * k; b.vx *= damp; b.vy *= damp; b.x += b.vx * k; b.y += b.vy * k; b.rot += b.vr * k; b.life -= .005 * k;
     cctx.globalAlpha = Math.min(1, b.life * 2);
     // translate + rotate (+ a vertical flip-squash for paper) as one matrix
     const c = Math.cos(b.rot) * d, s = Math.sin(b.rot) * d;
@@ -547,14 +551,13 @@ function tick() {
 }
 
 // ---------- pets in floppy hats ----------
-// hat: crown position as a fraction of the image, head tilt (deg, negative leans
-// left), brim width as a fraction of image width; optional fur (brim thickness) and
-// len (hat length) multipliers, default 1; sag: brim curve, negative bows upwards. faces: which way the photo
-// looks, so they turn to face where they hop. from: the side they bounce in from
-// (1 = right), enter: seconds after load. lower: how far below the common ground line
-// it stands, as a fraction of the gap under that line, so it reads as nearer.
-// Later pets are drawn in front, so a lower pet should come later. jump: take-off
-// speed multiplier, G untouched; hop height goes with its square (0.7 is half as high as 1).
+// hat: x, y crown position as a fraction of the image; tilt in degrees (negative leans
+//   left); w brim width as a fraction of image width; optional len (length), fur (brim
+//   thickness) multipliers and sag (brim curve, negative bows up), defaults 1, 1, 0.4.
+// faces: which way the photo looks. from: side they bounce in from (1 = right).
+// enter: seconds after load. lower: how far below the shared ground line, as a fraction
+//   of the gap under it; later pets are drawn in front, so a lower pet comes later.
+// jump: take-off speed multiplier with G unchanged; hop height goes with its square.
 const PETS = [
   { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.8 }, faces: 1, from: 1, enter: 2, lower: 0, jump: 0.6 },
   { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.105, tilt: -8, w: 0.28, fur: 1.4, len: 1.35, sag: -0.4 }, faces: -1, from: -1, enter: 6, lower: 0.6, jump: 0.98 },
@@ -573,7 +576,7 @@ const PETS = [
   resize(); addEventListener("resize", resize);
   const ground = () => h - Math.min(40, h * 0.05);
 
-  const pets = PETS.map((p, i) => {
+  const pets = PETS.map(p => {
     const img = new Image(); img.src = p.src;
     return { ...p, img, x: null, y: 0, vx: 0, vy: 0, rot: 0, vrot: 0,
       flip: -p.from * p.faces, face: -p.from * p.faces, sq: 0, entering: true, nextHop: p.enter * 60, chain: null };
@@ -582,9 +585,10 @@ const PETS = [
     const ratio = p.img.naturalHeight / p.img.naturalWidth || 1;
     const dw = Math.min(p.max, w * p.width, h * 0.26 / ratio);
     return [dw, dw * ratio];
-  };  // Raise the snowbank to a bit over half the pets' height (0.43 is where the back snow
-  // layer's surface sits in the .ground SVG), reserve the pets' height plus hats
-  // below the presents, and scale the presents to fill what is left.
+  };
+  // Raise the snowbank to a bit over half the pets' height (0.43 is where the snow
+  // surface sits in the .ground SVG), reserve the pets' height plus hats below the
+  // presents, and scale the presents to fill what is left.
   const main = document.querySelector("main");
   const fitLayout = () => {
     const loaded = pets.filter(p => p.img.naturalWidth);
@@ -716,9 +720,8 @@ const PETS = [
       ctx.save(); clipAboveBrim(); circles(pad, true); ctx.restore();
       circles(pad, false);
     }
-    // fur brim and pompom
-    // The brim curves, as if wrapped round the head: the control point sits off the
-    // brim line (below it when hat.sag is positive), and the curve bows half that far.
+    // Fur brim, curved as if wrapped round the head: the control point sits off the
+    // brim line (below it when sag is positive) and the curve bows half that far.
     const bl = toWorld(p, f.ax - f.rx * f.bw * 1.1, f.ay - f.ry * f.bw * 1.1);
     const br = toWorld(p, f.ax + f.rx * f.bw * 1.1, f.ay + f.ry * f.bw * 1.1);
     const sag = f.bw * (p.hat.sag ?? 0.4);
@@ -751,7 +754,6 @@ const PETS = [
   };
 
   function draw(p) {
-    if (!p.img.complete || !p.img.naturalWidth) return;
     const [dw, dh] = size(p);
     ctx.save();
     ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.flip * (1 + p.sq), 1 - p.sq);
