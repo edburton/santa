@@ -258,7 +258,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b6c4fbd4a523c72a", "entries": {"Addy": "GkY2Fg9PQRhGQDZRBRVRUgFVUwYkRjk=", "Andy": "GkwhHUAaQxYuDQpRGBhVXwJNVwVhDQULEFkXR0Q/", "Angela": "GkwoFg8AEBRPFEQwC1USQRJDDENTFS4LFEcx", "Colin": "GE0mCAMHRUEYRkAmRgRUVhMQVkcCJk0x", "Ed": "HkYjWARRCgNGGEEXcVIWW1sHKQsVUxEUBQoBURJQEG4=", "James": "EUMsCxcbFE8URDINUxIVW11DVV4AJAoIEQBAaw==", "Oscar": "FFEiBRYbFE8URCAWQRJGV18QF0ERPRwWFQFCQQpADkIGVQJaXBE+", "Romy": "CU0uFg5fDRZKQkZnAFJXE0UXXQ87AANZEUIWUgALClNDaA=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "9adf6e6b2b8dcfbd", "entries": {"Addy": "GkY2FlQYRkoWR2QHVkJbBQEEAwMkRjk=", "Andy": "GkwnFlUICkQaRRQqXQxdHU4BDgU7CwBZWgAWFFkRRUBv", "Angela": "GkwiAU5NGUM2CVcWQkJCDUwFFwkHF2Mz", "Colin": "GE0tBwlcDQVEGkUUIEAHWQBDFQMRIApONA==", "Ed": "HkZ2EgcHREcaQhAhWREPDwQIKhNcE0QFXgBTEVdAZQ==", "James": "EUMsCxdAQ0hGFDVfBUFCUQpDBA4FJAoIEQAbPA==", "Oscar": "FFEiBRZAQ0hGFCdEF0ERXQgQRhEUPRwWFQEZFg0SXkVUA1ENVkY+", "Romy": "CU0nGFQEF0QaRRQxUwVdREVGDQo7AANZShURAFAMWAUQPw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -512,14 +512,14 @@ function tick() {
 // ---------- pets in floppy hats ----------
 // hat: crown position as a fraction of the image, head tilt (deg, negative leans
 // left), brim width as a fraction of image width; optional fur (brim thickness) and
-// len (hat length) multipliers, default 1. faces: which way the photo
+// len (hat length) multipliers, default 1; sag: brim curve, negative bows upwards. faces: which way the photo
 // looks, so they turn to face where they hop. from: the side they bounce in from
 // (1 = right), enter: seconds after load. lower: how far below the common ground line
 // it stands, as a fraction of the gap under that line, so it reads as nearer.
 // Later pets are drawn in front, so a lower pet should come later.
 const PETS = [
   { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.88 }, faces: 1, from: 1, enter: 2, lower: 0 },
-  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28, fur: 1.4, len: 1.25 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
+  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.105, tilt: -8, w: 0.28, fur: 1.4, len: 1.25, sag: -0.4 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
 ];
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
@@ -679,14 +679,17 @@ const PETS = [
       circles(pad, false);
     }
     // fur brim and pompom
+    // The brim curves, as if wrapped round the head: the control point sits off the
+    // brim line (below it when hat.sag is positive), and the curve bows half that far.
     const bl = toWorld(p, f.ax - f.rx * f.bw * 1.1, f.ay - f.ry * f.bw * 1.1);
     const br = toWorld(p, f.ax + f.rx * f.bw * 1.1, f.ay + f.ry * f.bw * 1.1);
+    const sag = f.bw * (p.hat.sag ?? 0.4);
+    const bc = toWorld(p, f.ax - f.ux * sag, f.ay - f.uy * sag);
+    const band = dy => { ctx.beginPath(); ctx.moveTo(bl[0], bl[1] + dy); ctx.quadraticCurveTo(bc[0], bc[1] + dy, br[0], br[1] + dy); ctx.stroke(); };
     ctx.lineCap = "round";
     const fur = p.hat.fur || 1;
-    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55 * fur;
-    ctx.beginPath(); ctx.moveTo(...bl); ctx.lineTo(...br); ctx.stroke();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4 * fur;
-    ctx.beginPath(); ctx.moveTo(bl[0], bl[1] - 2); ctx.lineTo(br[0], br[1] - 2); ctx.stroke();
+    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55 * fur; band(0);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4 * fur; band(-2);
     const tip = ch[n];
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(tip.x, tip.y, f.bw * 0.3, 0, Math.PI * 2); ctx.fill();
