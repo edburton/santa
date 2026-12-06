@@ -150,7 +150,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   box-shadow: 0 5px 0 #075a2c; transition: transform .1s;
 }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #075a2c; }
-.btn.no { background: #8a7a6a; box-shadow: 0 5px 0 #5c5045; }
+.btn.no { background: var(--red); box-shadow: 0 5px 0 #8f0a1c; }
+.btn.no:active { box-shadow: 0 1px 0 #8f0a1c; }
 
 .stage { position: relative; width: min(420px, 100%); height: min(560px, 88dvh); display: none; }
 .stage.show { display: block; }
@@ -266,7 +267,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0938d2332586d99f", "entries": {"Addy": "GkYuGF1cQBpIEhFhV1EYVQVbWwcmAUYk", "Angela": "GkwmAQgYEhUTGjZdUkBGFUhZEFhNCSQdRTg=", "Colin": "GE0tBwlVVVIaSBIRcUBQWVJESlgTIApONA==", "Ed": "HkZzVl9RChAfExB2WUMIUF8KKhNVSxNbDFdWQFcXZQ==", "James": "EUM/Ch5JGx8YRmJaVEEVUVhEW1UHJAoIEQASZA==", "Oscar": "FFEmBVAcGRF6FkdAQFdZSxYXSUsJOgcQQQVZTVsYBlNQXFwXZQ==", "Romy": "CU0iClNYQRpIEhFgU1JdFkIZVgg7AANZQ01GXgJbXVQQaA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "2c0e458ba45d2317", "entries": {"Addy": "GkY2Fl8aEkkUF2oHBRRWBVBRUFAkRjk=", "Angela": "GkwkCgAIXEEcRRZnVwMSQBUUXUdQQy4LFEcx", "Colin": "GE0tDQpLQRxFFndKBwBQFRdTRlJSYTI=", "Ed": "HkZ4Al0ARxcUQkN3VBFeWldbKhNXERAGXFBdEQQWaA==", "James": "EUMiFhBTERJJFBdoCwZHFQ1cE1NbKw8GAAdBQW0=", "Oscar": "FFEiDxVXD1FHGBUaIBNBRhdXX0IXPAMRDgdGEBASXUFQQgNVVgtcEWw=", "Romy": "CU0oHRBPEEdnVF8HQRIVC1xaXllyHBkMVAVZC1MXZQ=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
