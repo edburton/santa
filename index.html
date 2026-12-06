@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "dc0630303b8273a9", "entries": {"Addy": "GkYuGAkGQxQfEBFiVgYYUVZRA1gmAUYk", "Angela": "Gkw1CgEYRk8QFGFfUkNHQkhdQ1IVViQdRTg=", "Colin": "GE0tDQodQRwWEXJBVVIGGEFWRgJcYTI=", "Ed": "HkYnDFxfXRIfEBEhWUdbWgdVKhMBERBVW1VWQ1ZAZQ==", "James": "EUMiFhAFERIaExJjWVQRGFtZEwNVKw8GAAcXQW0=", "Oscar": "FFEiDxUBD1EUHxARckEXS0FSXxIZPAMRDgcQEBBBWkRbEFEDW11ZETw=", "Romy": "CU0oHUZPEBRgUVRVE0QYXVlaDldyHBkMAgVZWFQSbg=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "99d2996149c1c242", "entries": {"Addy": "GkYnFlVQChAVGRRjUV1DUgJQVlMmAUYk", "Angela": "GkwiAU5NGRs2XVhKQhFEVhdQF11RQWMz", "Colin": "GE0tBwlcVQUQFRkUc0ZcAlVDQVVHIApONA==", "Ed": "HkZrVglLGxUWE3dYFl0KVFhdMgFLGQdaXFxFVBZk", "James": "EUMsARdAG0gSG2lfVkcZCl9DUFhTJAoIEQAbZA==", "Oscar": "FFEpAB9cSkYeGRt0Q0FKEFQPQRRBPwEMFAZKGRNbTVEWU1VaDF9Bbw==", "Romy": "CU0iClpYFhAVGRRiVV4GEUUSW1w7AANZSk0RVF9QWFYWZA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -566,7 +566,7 @@ const PETS = [
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
   // Hop speeds were tuned at G = 0.5; HOP scales them so a change of G keeps the
   // same height and length of hop and only changes how quickly it happens.
-  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12;
+  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 0.4;
   let w, h, dpr = 1;
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -663,31 +663,41 @@ const PETS = [
       p.x = Math.max(dw / 2, Math.min(w - dw / 2, p.x));
     }
 
-    // hat: verlet chain from the brim, stiff at the base and floppy at the tip
-    const f = hatFrame(p);
-    if (!p.chain) p.chain = Array.from({ length: SEG + 1 }, (_, i) => { const r = rest(p, f, i); return { x: r[0], y: r[1], px: r[0], py: r[1] }; });
-    const L = f.H / SEG;
+    // hat: verlet chain from the brim, stiff at the base and floppy at the tip. It lives
+    // in the pet's own frame (before flip, squash and tilt) so turns and landings carry
+    // it like part of the photo; in screen space they jerk the brim tens of pixels in a
+    // step and fold the chain inside out. The body's acceleration comes back in as an
+    // inertial push scaled by HAT_INERTIA, which sets how much hops make it swing.
+    const f = hatFrame(p), L = f.H / SEG, lrest = i => [f.ax + f.ux * f.H * i / SEG, f.ay + f.uy * f.H * i / SEG];
+    if (!p.lchain) p.lchain = Array.from({ length: SEG + 1 }, (_, i) => { const r = lrest(i); return { x: r[0], y: r[1], px: r[0], py: r[1] }; });
+    const q = p.prev && p.prev.x !== null ? p.prev : { x: p.x, y: p.y };
+    const dx = p.x - q.x, dy = p.y - q.y, [ox, oy] = p.bodyStep || [dx, dy];
+    p.bodyStep = [dx, dy];
+    const Ax = dx - ox, Ay = dy - oy, cs = Math.cos(p.rot), sn = Math.sin(p.rot), side = p.flip < 0 ? -1 : 1;
+    // world -> pet frame: undo the tilt, then the mirror
+    const hx = side * (sn * (0.5 - HAT_INERTIA * Ay) - HAT_INERTIA * cs * Ax), hy = cs * (0.5 - HAT_INERTIA * Ay) + HAT_INERTIA * sn * Ax;
     for (let i = 2; i <= SEG; i++) {
-      const c = p.chain[i], vx = (c.x - c.px) * 0.75, vy = (c.y - c.py) * 0.75;
-      c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + 0.5;
+      const c = p.lchain[i], vx = (c.x - c.px) * 0.75, vy = (c.y - c.py) * 0.75;
+      c.px = c.x; c.py = c.y; c.x += vx + hx; c.y += vy + hy;
       // pull towards the upright shape once per step; doing it inside the
       // constraint loop fights the length constraint and jitters
-      const r = rest(p, f, i), stiff = 0.14 * Math.pow(1 - i / SEG, 2);
+      const r = lrest(i), stiff = 0.14 * Math.pow(1 - i / SEG, 2);
       c.x += (r[0] - c.x) * stiff; c.y += (r[1] - c.y) * stiff;
     }
-    for (let i = 0; i < 2; i++) { const r = rest(p, f, i); Object.assign(p.chain[i], { x: r[0], y: r[1], px: r[0], py: r[1] }); }
+    for (let i = 0; i < 2; i++) { const r = lrest(i); Object.assign(p.lchain[i], { x: r[0], y: r[1], px: r[0], py: r[1] }); }
     // Bend limit: keeping point i at least MIN from point i-2 caps each joint at
     // about 20 degrees, so the hat droops in a curve instead of folding back.
     const MIN = 2 * L * Math.cos(10 * Math.PI / 180);
     for (let k = 0; k < 6; k++) {
       for (let i = 2; i <= SEG; i++) {
-        const a = p.chain[i - 1], b = p.chain[i];
-        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = (d - L) / d;
-        b.x -= dx * m; b.y -= dy * m;
-        const o = p.chain[i - 2], ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey) || 1;
+        const a = p.lchain[i - 1], b = p.lchain[i];
+        const ex0 = b.x - a.x, ey0 = b.y - a.y, d = Math.hypot(ex0, ey0) || 1, m = (d - L) / d;
+        b.x -= ex0 * m; b.y -= ey0 * m;
+        const o = p.lchain[i - 2], ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey) || 1;
         if (e < MIN) { b.x = o.x + ex / e * MIN; b.y = o.y + ey / e * MIN; }
       }
     }
+    p.chain = p.lchain.map(c => { const [x, y] = toWorld(p, c.x, c.y); return { x, y }; });
   }
 
   function drawHat(p) {
