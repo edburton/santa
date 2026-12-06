@@ -258,7 +258,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "57923dd277ca571e", "entries": {"Addy": "GkYlF1JSVVMRSEQQZVIHQVZWUwcgAwFbaA==", "Andy": "GkwnFlleVxAfREZ6WFkGGBhQXQQ7CwBZVlZLQFwQFxBq", "Angela": "GkwtBAEERhUVEhE2C1NEQ0MRWkNQES4LFEcx", "Colin": "GE0pDUwZFxtwQQEFVhdEAhRWUhM4", "Ed": "HkZ0U11LEUhEEHRWFg1cUV0KMgFHF1paVgEXVxVq", "James": "EUM/Ch5MFRUSETQNVUQXCg8VVV0EJAoIEQAXag==", "Oscar": "FFEiDxZMFRUSESYWR0REBg1GF0IVPRwWFQEVQFBGW0QGU1RYDUNo", "Romy": "CU0iClZWSxAfREZhVlAGQRMXXgs7AANZRkNMVFUNClUVag=="}};
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b6c4fbd4a523c72a", "entries": {"Addy": "GkY2Fg9PQRhGQDZRBRVRUgFVUwYkRjk=", "Andy": "GkwhHUAaQxYuDQpRGBhVXwJNVwVhDQULEFkXR0Q/", "Angela": "GkwoFg8AEBRPFEQwC1USQRJDDENTFS4LFEcx", "Colin": "GE0mCAMHRUEYRkAmRgRUVhMQVkcCJk0x", "Ed": "HkYjWARRCgNGGEEXcVIWW1sHKQsVUxEUBQoBURJQEG4=", "James": "EUMsCxcbFE8URDINUxIVW11DVV4AJAoIEQBAaw==", "Oscar": "FFEiBRYbFE8URCAWQRJGV18QF0ERPRwWFQFCQQpADkIGVQJaXBE+", "Romy": "CU0uFg5fDRZKQkZnAFJXE0UXXQ87AANZEUIWUgALClNDaA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -511,14 +511,15 @@ function tick() {
 
 // ---------- pets in floppy hats ----------
 // hat: crown position as a fraction of the image, head tilt (deg, negative leans
-// left), brim width as a fraction of image width. faces: which way the photo
+// left), brim width as a fraction of image width; optional fur (brim thickness) and
+// len (hat length) multipliers, default 1. faces: which way the photo
 // looks, so they turn to face where they hop. from: the side they bounce in from
 // (1 = right), enter: seconds after load. lower: how far below the common ground line
 // it stands, as a fraction of the gap under that line, so it reads as nearer.
 // Later pets are drawn in front, so a lower pet should come later.
 const PETS = [
-  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25 }, faces: 1, from: 1, enter: 2, lower: 0 },
-  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
+  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.88 }, faces: 1, from: 1, enter: 2, lower: 0 },
+  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28, fur: 1.4, len: 1.25 }, faces: -1, from: -1, enter: 6, lower: 0.6 },
 ];
 (function pets() {
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
@@ -543,8 +544,7 @@ const PETS = [
     const ratio = p.img.naturalHeight / p.img.naturalWidth || 1;
     const dw = Math.min(p.max, w * p.width, h * 0.26 / ratio);
     return [dw, dw * ratio];
-  };
-  // Raise the snowbank to a bit over half the pets' height (0.43 is where the back snow
+  };  // Raise the snowbank to a bit over half the pets' height (0.43 is where the back snow
   // layer's surface sits in the .ground SVG), reserve the pets' height plus hats
   // below the presents, and scale the presents to fill what is left.
   const main = document.querySelector("main");
@@ -580,7 +580,7 @@ const PETS = [
   const hatFrame = p => {
     const [dw, dh] = size(p), t = p.hat.tilt * Math.PI / 180;
     const ax = p.hat.x * dw - dw / 2, ay = p.hat.y * dh - dh;
-    const bw = p.hat.w * dw / 2, H = p.hat.w * dw * 1.55;
+    const bw = p.hat.w * dw / 2, H = p.hat.w * dw * 1.55 * (p.hat.len || 1);
     return { ax, ay, bw, H, ux: Math.sin(t), uy: -Math.cos(t), rx: Math.cos(t), ry: Math.sin(t) };
   };
   const rest = (p, f, i) => toWorld(p, f.ax + f.ux * f.H * i / SEG, f.ay + f.uy * f.H * i / SEG);
@@ -682,9 +682,10 @@ const PETS = [
     const bl = toWorld(p, f.ax - f.rx * f.bw * 1.1, f.ay - f.ry * f.bw * 1.1);
     const br = toWorld(p, f.ax + f.rx * f.bw * 1.1, f.ay + f.ry * f.bw * 1.1);
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55;
+    const fur = p.hat.fur || 1;
+    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55 * fur;
     ctx.beginPath(); ctx.moveTo(...bl); ctx.lineTo(...br); ctx.stroke();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4 * fur;
     ctx.beginPath(); ctx.moveTo(bl[0], bl[1] - 2); ctx.lineTo(br[0], br[1] - 2); ctx.stroke();
     const tip = ch[n];
     ctx.fillStyle = "#ffffff";
