@@ -126,9 +126,15 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 /* ---------- overlay & reveal ---------- */
 .overlay {
   position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
-  /* No backdrop-filter: blurring the animated page behind it every frame halved the frame rate. */
-  background: radial-gradient(circle at 50% 45%, rgba(40, 20, 80, .55), rgba(2, 4, 16, .92));
   padding: 16px;
+}
+/* The dimming fades out above the pets so they stay visible behind the dialog.
+   No backdrop-filter: blurring the animated page behind it every frame halved the frame rate. */
+.overlay::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 50% 45%, rgba(40, 20, 80, .55), rgba(2, 4, 16, .92));
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--pet-zone, 200px) - 15vh), transparent calc(100% - var(--pet-zone, 200px)));
+  mask-image: linear-gradient(#000 calc(100% - var(--pet-zone, 200px) - 15vh), transparent calc(100% - var(--pet-zone, 200px)));
 }
 .overlay.show { display: flex; animation: fade .3s ease both; }
 @keyframes fade { from { opacity: 0; } }
@@ -264,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b117d813ce178bfe", "entries": {"Addy": "GkY2Fg9IExtEGmNWB0VSVloABwIkRjk=", "Angela": "GkwtBAEEERMdF0ZqXlIQERFHVxYHES4LFEcx", "Colin": "GE0pDUxOERN1Fl1QV0MWUEJbB0Q4", "Ed": "HkYtQlJWFhodE0EmUEJUCwAJKhMHQxFUDF1UQAZHbA==", "James": "EUMsARcbEx0XRmhYVBBFWFkYAAoEJAoIEQBAbA==", "Oscar": "FFEiDxUHXVAVSBgTcREQQkRdDhVFPAMRDgcWQhFADUxZEwEEUlhWQDs=", "Romy": "CU0uFg5YXxVIGBNgAgJUFx5CCQs7AANZEUVEUQJRX1RBOA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "917c45de60bb5bd1", "entries": {"Addy": "GkYlF15UWwIWGURHZFUGQlYDBlMgAwFbZA==", "Angela": "GkwtBAEEShMbQxZnCwRFREISWhYFRS4LFEcx", "Colin": "GE0pDUwVERUhRlAFARZDAxdWB0Zs", "Ed": "HkZ2QlQCRhdIRRRzAxdZCwJdKhNcQxcAXFABFlMSPw==", "James": "EUMuCh9QXxVPFBc0DFFDQgtbQgZdKw8GAAdKE2o=", "Oscar": "FFExDh9AExtDFncWEEVDBw5GQhdBPRwWFQEZRl4XXBUGBFVfDEBo", "Romy": "CU0sHV1IFU8UFzcEUVVCRBUNClg9AU0KTURRBV1bA0dr"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -596,7 +602,7 @@ const PETS = [
     const avg = loaded.reduce((a, p) => a + size(p)[1], 0) / loaded.length;
     document.querySelector(".ground").style.height = (feet + avg * 0.6) / 0.43 + "px";
     const top = Math.max(...loaded.map(p => { const [dw, dh] = size(p); return Math.max(dh, (1 - p.hat.y) * dh + 0.25 * dw); }));
-    main.style.setProperty("--pet-zone", feet + top + "px");
+    document.documentElement.style.setProperty("--pet-zone", feet + top + "px"); // the overlay uses it too
     const cs = getComputedStyle(main);
     const W = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const H = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
