@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "c8ce082f9cc9f5fb", "entries": {"Addy": "GkY2Fg5BQUkQGmADXUMAWARXBwUkRjk=", "Angela": "GkwiAU5NQxoxClFLRkZJDBdYEloDEWMz", "Colin": "GE0mCAMGS0FJEBpwFFwCBxkVVBMBJk0x", "Ed": "HkYsSwAEQhoeRhsgAkwKXAAOKhMGSkMGWF1XFVxBPg==", "James": "EUMsARcaGk9FEmhbAUpDCldGVwoDJAoIEQBBZQ==", "Oscar": "FFEgDh4KVkFJEBpwFEwQEFwKRkYRPwEMFAYQGBQMRFASBFgADFdEaA==", "Romy": "CU0sFwRdDwQSFBJEagIEXEYTRg08BgIXQ0sXEFZeWwheQT4="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0f9f4b660cdb3a30", "entries": {"Addy": "GkYuGF0DSkQYQhRkVQdEAVIDUVEmAUYk", "Angela": "Gkw1CgEYEkoZRGYNV0VEQxQNRwBHXyQdRTg=", "Colin": "GE0tBwlVClhEGEIUdEIGBQYTElJFIApONA==", "Ed": "HkZ/FVoHRkAaFhIgBRdfCFVcKhNVFBkFXAdTRVVBOQ==", "James": "EUMoAVEcRhs2XQVFFlkNRABfAF1bLxUeRy4=", "Oscar": "FFEgDh5ZCBtKFEB0REUQFwdfEhNDPwEMFAZDRk4PQAoWVFEACwwRPA==", "Romy": "CU0sHVQfG0oUQGVXVwZERBMOXVk9AU0KRBNfAF0MURRt"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -729,7 +729,7 @@ const PETS = [
     const band = dy => { ctx.beginPath(); ctx.moveTo(bl[0], bl[1] + dy); ctx.quadraticCurveTo(bc[0], bc[1] + dy, br[0], br[1] + dy); ctx.stroke(); };
     ctx.lineCap = "round";
     const fur = p.hat.fur || 1;
-    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55 * fur; band(0);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.55 * fur; band(0);
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4 * fur; band(-2);
     const tip = ch[n];
     ctx.fillStyle = "#ffffff";
