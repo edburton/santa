@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "99d2996149c1c242", "entries": {"Addy": "GkYnFlVQChAVGRRjUV1DUgJQVlMmAUYk", "Angela": "GkwiAU5NGRs2XVhKQhFEVhdQF11RQWMz", "Colin": "GE0tBwlcVQUQFRkUc0ZcAlVDQVVHIApONA==", "Ed": "HkZrVglLGxUWE3dYFl0KVFhdMgFLGQdaXFxFVBZk", "James": "EUMsARdAG0gSG2lfVkcZCl9DUFhTJAoIEQAbZA==", "Oscar": "FFEpAB9cSkYeGRt0Q0FKEFQPQRRBPwEMFAZKGRNbTVEWU1VaDF9Bbw==", "Romy": "CU0iClpYFhAVGRRiVV4GEUUSW1w7AANZSk0RVF9QWFYWZA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "acff97473615f3fb", "entries": {"Addy": "GkYuGAwGFUQVFxZlVlIRVgdRBAMmAUYk", "Angela": "GkwiAU5NQUE0CVhEQBdDWUVUElwDEWMz", "Colin": "GE0tDQoYQUpGG3VGUlJSEUYHRgUHYTI=", "Ed": "HkYzDAsfGxsUFXBXRFkPVQoNMgETQwUOXFJHUhFr", "James": "EUMiFhAAEURKGRVkXlRFEVwIEwQOKw8GAAcSQTs=", "Oscar": "FFEiDxUEDwdEFRcWdUFDQkYDXxVCPAMRDgcVEEYRUENcF1FXUloIETs=", "Romy": "CU0uFg0KCEQVFxZkUlFUFUATCQw7AANZEhcTAF9eWlARaw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -566,7 +566,7 @@ const PETS = [
   const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
   // Hop speeds were tuned at G = 0.5; HOP scales them so a change of G keeps the
   // same height and length of hop and only changes how quickly it happens.
-  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 0.4;
+  const G = 0.8, HOP = Math.sqrt(G / 0.5), SEG = 12, HAT_INERTIA = 1;
   let w, h, dpr = 1;
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
