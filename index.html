@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "51eff3715177798b", "entries": {"Addy": "GkYhHRcdRUQ0VlMRVlBVVVZeXUAc", "Angela": "GkwtBAEERhNJRkRhWFBGRRdHWE1ZFi4LFEcx", "Colin": "GE0+BgNME0lGRHFFVFRVF0RWTFsHYTI=", "Ed": "HkZ2XgkPCBEbERdyVkJbUF4OKhNQQ0UFDlZSQlATag==", "James": "EUMsARdME0lGRGNeVkYRXlkXW1QDJAoIEQAXbA==", "Oscar": "FFEiDxVQXQREShMVc0dERERSVUtCPAMRDgdBQkURD0dfEVdQVFhZG2U=", "Romy": "CU0iClZQF0RKExViVFZSFxEZVww7AANZRkUQAABaWVYXbA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "6ba26a56ca43dc9d", "entries": {"Addy": "GkYnFloLDxAaQRdkBgUUUAUBWwUmAUYk", "Angela": "GkwmAQgYFE5BEGQOVEUXQURcEAJNCyQdRTg=", "Colin": "GE0+BgNPQE0SFCNHUwIFFEAFFloBYTI=", "Ed": "HkZ5EQJTREMZFkEiVUYICl8IKhNTEEFRXgRQRQZDaQ==", "James": "EUMsCxRTDgAQGkEXZgoGRxMNDRkGJgADDhZCEUNv", "Oscar": "FFEpAB9TEUMeFkN3RBYSR1YIEBkXPwEMFAZFQhZbQgkVVAICW11GPg==", "Romy": "CU0oHRROQRBlAFJTQ0cUXAoKVgpyHBkMUAQIXFFDaA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -763,12 +763,33 @@ const PETS = [
   }
 
   // Physics runs at a fixed 60 steps a second, so 120 Hz screens don't double the speed.
+  // Each frame draws a blend of the last two steps, weighted by how far it falls between
+  // them; without that a 120 Hz screen only moves the pets every other frame. KEYS must
+  // list every pet field draw() reads that step() changes.
+  const KEYS = ["x", "y", "rot", "flip", "sq"];
+  const snap = p => ({ ...Object.fromEntries(KEYS.map(k => [k, p[k]])), chain: p.chain && p.chain.map(c => [c.x, c.y]) });
+  const STEP = 1000 / 60;
   let last = performance.now(), acc = 0;
   (function loop(now = last) {
     acc = Math.min(acc + now - last, 250); last = now;
-    while (acc >= 1000 / 60) { frame++; for (const p of pets) step(p); acc -= 1000 / 60; }
+    while (acc >= STEP) {
+      frame++;
+      for (const p of pets) { p.prev = snap(p); step(p); }
+      acc -= STEP;
+    }
+    const a = acc / STEP;
     ctx.clearRect(0, 0, w, h);
-    for (const p of pets) if (p.x !== null) draw(p);
+    for (const p of pets) {
+      if (p.x === null) continue;
+      const q = p.prev;
+      if (!q || q.x === null || !q.chain) { draw(p); continue; }
+      const cur = snap(p), mix = (u, v) => u + (v - u) * a;
+      for (const k of KEYS) p[k] = mix(q[k], cur[k]);
+      p.chain.forEach((c, i) => { c.x = mix(q.chain[i][0], cur.chain[i][0]); c.y = mix(q.chain[i][1], cur.chain[i][1]); });
+      draw(p);
+      for (const k of KEYS) p[k] = cur[k];
+      p.chain.forEach((c, i) => { c.x = cur.chain[i][0]; c.y = cur.chain[i][1]; });
+    }
     requestAnimationFrame(loop);
   })();
 
