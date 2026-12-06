@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "acff97473615f3fb", "entries": {"Addy": "GkYuGAwGFUQVFxZlVlIRVgdRBAMmAUYk", "Angela": "GkwiAU5NQUE0CVhEQBdDWUVUElwDEWMz", "Colin": "GE0tDQoYQUpGG3VGUlJSEUYHRgUHYTI=", "Ed": "HkYzDAsfGxsUFXBXRFkPVQoNMgETQwUOXFJHUhFr", "James": "EUMiFhAAEURKGRVkXlRFEVwIEwQOKw8GAAcSQTs=", "Oscar": "FFEiDxUEDwdEFRcWdUFDQkYDXxVCPAMRDgcVEEYRUENcF1FXUloIETs=", "Romy": "CU0uFg0KCEQVFxZkUlFUFUATCQw7AANZEhcTAF9eWlARaw=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "f913a2da49447b79", "entries": {"Addy": "GkYhHUQVEREzVwBBV1hWVlYFUhsc", "Angela": "GkwmAQgYRBURETNdBRJAGURbQwNDViQdRTg=", "Colin": "GE0jGg0HSxMfQRAmE1FYUBREA0JaJk0x", "Ed": "HkYsWFxWEhBIQRZ6VUFbC1FVKhMDSxFQCVcBElEbaQ==", "James": "EUMuCh8PVxMfQRA0CFNKFF1ZQlVVKw8GAAcVG2w=", "Oscar": "FFExDh8fGx0TQ3AWFEdKUVhEQkRJPRwWFQFGTlhHCRIGAFdWWhZq", "Romy": "CU0sFwFcXVJDHkRDZ1hTURdEF1Y8BgIXRkpFRgdUDQ9TG2k="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -613,12 +613,14 @@ const PETS = [
   pets.forEach(p => p.img.addEventListener("load", fitLayout));
   addEventListener("resize", fitLayout);
   if (document.fonts) document.fonts.ready.then(fitLayout);
-  // pet-local (origin at bottom-centre of the photo) -> screen
-  const toWorld = (p, lx, ly) => {
-    const sx = lx * p.flip * (1 + p.sq), sy = ly * (1 - p.sq);
+  // pet frame (origin at bottom-centre of the photo, squashed and tilted with it but
+  // not mirrored) -> screen; toWorld also mirrors, for things drawn on the photo
+  const toScreen = (p, x, y) => {
+    const sx = x * (1 + p.sq), sy = y * (1 - p.sq);
     const c = Math.cos(p.rot), s = Math.sin(p.rot);
     return [p.x + sx * c - sy * s, p.y + sx * s + sy * c];
   };
+  const toWorld = (p, lx, ly) => toScreen(p, lx * p.flip, ly);
   const hatFrame = p => {
     const [dw, dh] = size(p), t = p.hat.tilt * Math.PI / 180;
     const ax = p.hat.x * dw - dw / 2, ay = p.hat.y * dh - dh;
@@ -664,18 +666,19 @@ const PETS = [
     }
 
     // hat: verlet chain from the brim, stiff at the base and floppy at the tip. It lives
-    // in the pet's own frame (before flip, squash and tilt) so turns and landings carry
-    // it like part of the photo; in screen space they jerk the brim tens of pixels in a
-    // step and fold the chain inside out. The body's acceleration comes back in as an
-    // inertial push scaled by HAT_INERTIA, which sets how much hops make it swing.
-    const f = hatFrame(p), L = f.H / SEG, lrest = i => [f.ax + f.ux * f.H * i / SEG, f.ay + f.uy * f.H * i / SEG];
+    // in the pet frame of toScreen, so landings squash it with the photo; in screen space
+    // the squash drops the brim tens of pixels in a step and folds the chain inside out.
+    // That frame isn't mirrored: on a turn only the brim slides across and the rest
+    // whips after it. The body's acceleration comes back in as an inertial push scaled
+    // by HAT_INERTIA, which sets how much hops make it swing.
+    const f = hatFrame(p), L = f.H / SEG, lrest = i => [p.flip * (f.ax + f.ux * f.H * i / SEG), f.ay + f.uy * f.H * i / SEG];
     if (!p.lchain) p.lchain = Array.from({ length: SEG + 1 }, (_, i) => { const r = lrest(i); return { x: r[0], y: r[1], px: r[0], py: r[1] }; });
     const q = p.prev && p.prev.x !== null ? p.prev : { x: p.x, y: p.y };
     const dx = p.x - q.x, dy = p.y - q.y, [ox, oy] = p.bodyStep || [dx, dy];
     p.bodyStep = [dx, dy];
-    const Ax = dx - ox, Ay = dy - oy, cs = Math.cos(p.rot), sn = Math.sin(p.rot), side = p.flip < 0 ? -1 : 1;
-    // world -> pet frame: undo the tilt, then the mirror
-    const hx = side * (sn * (0.5 - HAT_INERTIA * Ay) - HAT_INERTIA * cs * Ax), hy = cs * (0.5 - HAT_INERTIA * Ay) + HAT_INERTIA * sn * Ax;
+    const Ax = dx - ox, Ay = dy - oy, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
+    // gravity minus the inertial push, turned from screen into the pet frame
+    const hx = sn * (0.5 - HAT_INERTIA * Ay) - HAT_INERTIA * cs * Ax, hy = cs * (0.5 - HAT_INERTIA * Ay) + HAT_INERTIA * sn * Ax;
     for (let i = 2; i <= SEG; i++) {
       const c = p.lchain[i], vx = (c.x - c.px) * 0.75, vy = (c.y - c.py) * 0.75;
       c.px = c.x; c.py = c.y; c.x += vx + hx; c.y += vy + hy;
@@ -697,7 +700,7 @@ const PETS = [
         if (e < MIN) { b.x = o.x + ex / e * MIN; b.y = o.y + ey / e * MIN; }
       }
     }
-    p.chain = p.lchain.map(c => { const [x, y] = toWorld(p, c.x, c.y); return { x, y }; });
+    p.chain = p.lchain.map(c => { const [x, y] = toScreen(p, c.x, c.y); return { x, y }; });
   }
 
   function drawHat(p) {
