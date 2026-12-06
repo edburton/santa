@@ -35,7 +35,7 @@ body {
 canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #snow { z-index: 0; }
 #confetti { z-index: 60; }
-#pets { z-index: 3; }
+#pets { z-index: 55; } /* in front of everything, the open overlay (50) included */
 
 /* ---------- header ---------- */
 header { position: relative; z-index: 5; flex: none; text-align: center; padding: 0 16px; margin-top: min(36px, 4vh); }
@@ -136,18 +136,13 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   -webkit-mask-image: linear-gradient(#000 calc(100% - var(--pet-zone, 200px) - 15vh), transparent calc(100% - var(--pet-zone, 200px)));
   mask-image: linear-gradient(#000 calc(100% - var(--pet-zone, 200px) - 15vh), transparent calc(100% - var(--pet-zone, 200px)));
 }
-/* Only the dimming fades in: fading the whole overlay would blink the pets, which move
-   into it while it's open (see petsFront). */
-.overlay.show { display: flex; }
-.overlay.show::before { animation: fade .3s ease both; }
+.overlay.show { display: flex; animation: fade .3s ease both; }
 @keyframes fade { from { opacity: 0; } }
 
 .confirm {
   background: var(--card); color: var(--ink); border-radius: 22px; padding: 28px 24px 24px; text-align: center;
   max-width: 360px; width: 100%; box-shadow: 0 0 0 6px var(--red), 0 0 0 12px var(--card), 0 20px 60px rgba(0,0,0,.6);
-  /* backwards, not both: a transform left on after the pop makes the box a stacking
-     context, which traps its buttons under the pets. */
-  animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards;
+  animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both;
 }
 @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
 .confirm .eyes { font-size: 54px; line-height: 1; animation: peek 1.4s ease-in-out infinite; display: inline-block; }
@@ -155,9 +150,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .confirm h2 { font-size: 34px; margin: 10px 0 6px; color: var(--red); }
 .confirm p { margin: 0 0 20px; font-weight: 700; color: #6b4a2f; }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-/* Above the pets (z-index 3) when they're in the overlay. */
 .btn {
-  position: relative; z-index: 4; appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 900; font-size: 17px;
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 900; font-size: 17px;
   padding: 12px 22px; border-radius: 999px; color: #fff; background: var(--green);
   box-shadow: 0 5px 0 #075a2c; transition: transform .1s;
 }
@@ -207,8 +201,6 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   background-size: 24px 24px, 24px 24px; background-position: 0 0, 12px 12px;
   background-repeat: repeat-x; background-color: var(--card);
 }
-/* Centred by margin, not translate, and settled with no transform: a transform makes
-   the card a stacking context, which would put the pets in front of its button too. */
 .stage.opened .card { opacity: 1; transform: none; bottom: 22%; animation: cardUp .9s .35s cubic-bezier(.25, 1.4, .5, 1) backwards; }
 @keyframes cardUp { from { opacity: 0; transform: translate(0, 40%) scale(.2); bottom: 14%; } }
 .card .lead { font-weight: 800; font-size: 17px; color: #6b4a2f; margin: 10px 0 2px; }
@@ -278,7 +270,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "06a44b1d3d3e643a", "entries": {"Addy": "GkY2Fl1PQxgUQGMBV0RQBFRWUgYkRjk=", "Angela": "GkwiAU5NEBQzW1URRURDC0cEQltWEmMz", "Colin": "GE0mCANVRUMYFEBzFlYFV0VFVUYCJk0x", "Ed": "HkZ/RQJVRkAdRBEnUhBaXVUNKhNVREFXXAdUF1ZGbg==", "James": "EUMsARdJFE0UFjJYA0BEWgsWVl8AJAoIEQASaw==", "Oscar": "FFEgDh5ZWEMYFEBzFkYXQABaRxMSPwEMFAZDFhZdQAoRBlIHXAsUaQ==", "Romy": "CU0sF1dTDVUWThFGYAVUABYSEw48BgIXEEUVQVIEWApURm4="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b29234872442fd06", "entries": {"Addy": "GkY2Fg9LGx4TFmpSVhRXUwQGUVEkRjk=", "Angela": "GkwtBAEEERAVEhFmV1ZBQBRCCRBRQi4LFEcx", "Colin": "GE0tDQobEBUSEXZKUlNQFEEHEVNTYTI=", "Ed": "HkYtQVpTQRYUFxB3VUcKDVZaKhMHQBlRW1FdRFcWaQ==", "James": "EUMoAVFOEhtiWlNLF1taFFAKBV5dLxUeRy4=", "Oscar": "FFEgDh4LXBseExZ6RUdHR1cKFxBFPwEMFAYREk5bR1wYVVNXW1xEOQ==", "Romy": "CU0sFwVXVVMRGBgVYVVTV0ZCEFk8BgIXQkFNR1VSUVlVFmk="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -367,14 +359,8 @@ let current = null;
 const timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-// While the overlay is open the pets canvas moves into it, so they walk in front of
-// the dialog and reveal card but behind their buttons.
-const petsEl = $("pets");
-const petsFront = on => on ? overlay.append(petsEl) : overlay.before(petsEl);
-
 function ask(name, el) {
   current = { name, el };
-  petsFront(true);
   $("confirmTitle").textContent = `Are you really ${name}?`;
   confirmBox.style.display = "";
   stage.className = "stage";
@@ -403,7 +389,6 @@ function flyFrames() {
 function close() {
   timers.splice(0).forEach(clearTimeout);
   anims.splice(0).forEach(a => a.cancel());
-  petsFront(false);
   overlay.classList.remove("show");
   stage.className = "stage";
   if (current) { current.el.querySelector(".gift").style.visibility = ""; current.el.focus(); }
@@ -429,7 +414,6 @@ done.onclick = () => {
     current.el.querySelector(".gift").style.visibility = "";
     current.el.classList.add("opened");
     lockOthers(current.el);
-    petsFront(false); // before the fade, which would take the pets with it
     anim(overlay, [{ opacity: 0 }], { ...keep, duration: 300 }).finished.then(close);
   });
 };
