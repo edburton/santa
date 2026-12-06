@@ -264,7 +264,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "1b68afca05c55c6d", "entries": {"Addy": "GkYhHRNOFhozAwdBU1QBV1QEU0Yc", "Angela": "GkwoFg8AQ0AaGEM0DABDQUNFWhdXEC4LFEcx", "Colin": "GE0+BgNIQBoYQyQRBFFRQ0ZUFlUBYTI=", "Ed": "HkZwDFFdDQdBTRAXIFRAD18CKQtGB0QYAg4GBENQQWg=", "James": "EUMuCh9YDBQUQUQzCFdGQ1xbQ1QIKw8GAAdCQGs=", "Oscar": "FFEpAB9UERQUQUQhE0VGEFBZEBYXPwEMFAZCQkFRFQ5DA1FWDFsXPg==", "Romy": "CU0sHVUbFBRBRDAAV1BDExUMWA09AU0KRRdQXggIBENt"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "51eff3715177798b", "entries": {"Addy": "GkYhHRcdRUQ0VlMRVlBVVVZeXUAc", "Angela": "GkwtBAEERhNJRkRhWFBGRRdHWE1ZFi4LFEcx", "Colin": "GE0+BgNME0lGRHFFVFRVF0RWTFsHYTI=", "Ed": "HkZ2XgkPCBEbERdyVkJbUF4OKhNQQ0UFDlZSQlATag==", "James": "EUMsARdME0lGRGNeVkYRXlkXW1QDJAoIEQAXbA==", "Oscar": "FFEiDxVQXQREShMVc0dERERSVUtCPAMRDgdBQkURD0dfEVdQVFhZG2U=", "Romy": "CU0iClZQF0RKExViVFZSFxEZVww7AANZRkUQAABaWVYXbA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -668,7 +668,7 @@ const PETS = [
     if (!p.chain) p.chain = Array.from({ length: SEG + 1 }, (_, i) => { const r = rest(p, f, i); return { x: r[0], y: r[1], px: r[0], py: r[1] }; });
     const L = f.H / SEG;
     for (let i = 2; i <= SEG; i++) {
-      const c = p.chain[i], vx = (c.x - c.px) * 0.8, vy = (c.y - c.py) * 0.8;
+      const c = p.chain[i], vx = (c.x - c.px) * 0.75, vy = (c.y - c.py) * 0.75;
       c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + 0.5;
       // pull towards the upright shape once per step; doing it inside the
       // constraint loop fights the length constraint and jitters
