@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Super Secret Santa</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky-top: #050b24;
+  --sky-mid: #0f1f4d;
+  --sky-low: #24346e;
+  --snow: #f4f8ff;
+  --gold: #ffd34d;
+  --red: #e0122b;
+  --green: #11904a;
+  --ink: #2a1a10;
+  --card: #fffaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%) fixed;
+  color: var(--snow);
+  font-family: "Mountains of Christmas", cursive;
+  height: 100dvh;
+  display: flex; flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#snow { z-index: 0; }
+#confetti { z-index: 60; }
+#pets { z-index: 3; }
+
+/* ---------- stars ---------- */
+.star { position: fixed; width: 2px; height: 2px; background: #fff; border-radius: 50%; z-index: 0;
+  animation: twinkle var(--d) ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes twinkle { 0%,100% { opacity: .15; } 50% { opacity: 1; transform: scale(1.6); } }
+
+
+/* ---------- header ---------- */
+header { position: relative; z-index: 5; flex: none; text-align: center; padding: 0 16px; margin-top: min(36px, 4vh); }
+h1 {
+  font-family: "Mountains of Christmas", cursive; font-weight: 700;
+  font-size: clamp(28px, min(12vw, 8vh), 96px); line-height: .95; margin: 0; text-wrap: balance;
+  background: linear-gradient(100deg, #fff6c9 0%, var(--gold) 30%, #fff 45%, var(--gold) 60%, #e6a700 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 #7a1b00) drop-shadow(0 0 18px rgba(255, 211, 77, .45));
+  animation: shimmer 5s linear infinite;
+}
+@keyframes shimmer { to { background-position: -250% 0; } }
+.year { font-weight: 900; letter-spacing: .5em; font-size: clamp(10px, 1.7vh, 14px); color: #bcd3ff; margin-top: min(8px, 1vh); padding-left: .5em; }
+.prompt { margin: min(22px, 2vh) auto 0; font-size: clamp(13px, min(4.5vw, 2.6vh), 22px); font-weight: 800; max-width: 30em; }
+
+/* ---------- presents grid ---------- */
+/* main fills the space between the header and the pets; JS sets its bottom margin
+   to the pets' height and scales the grid to fit, so the page never scrolls. */
+main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: var(--pet-zone, 200px);
+  padding: 2vh 16px; display: flex; align-items: center; justify-content: center; }
+/* Flex rather than grid so a short last row is centred. 132px and 18px are the
+   column width and gap; both appear twice here. */
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 18px;
+  width: calc(var(--cols, 4) * 132px + (var(--cols, 4) - 1) * 18px);
+  flex: none; transform: scale(var(--s, 1)); }
+.present {
+  --c: var(--red); --r: var(--gold);
+  width: 132px; appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit;
+  display: flex; flex-direction: column; align-items: center;
+  animation: drop .8s cubic-bezier(.3, 1.6, .5, 1) both, bob 3s ease-in-out infinite;
+  animation-delay: var(--in), calc(var(--in) + .8s);
+}
+.present:focus-visible { outline: 3px dashed var(--gold); outline-offset: 8px; border-radius: 10px; }
+@keyframes drop { from { transform: translateY(-120vh) rotate(-20deg); } to { transform: none; } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.present:hover .gift, .present:focus-visible .gift { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg) scale(1.05); } 75% { transform: rotate(7deg) scale(1.05); } }
+
+.gift { position: relative; width: 104px; height: 100px; }
+.gift .box, .gift .lid { position: absolute; left: 50%; transform: translateX(-50%); background: var(--c); }
+.gift .box {
+  bottom: 0; width: 92px; height: 66px; border-radius: 4px 4px 8px 8px;
+  background:
+    linear-gradient(90deg, transparent 40px, var(--r) 40px, var(--r) 52px, transparent 52px),
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.25) 3px, transparent 4px) 0 0 / 22px 22px,
+    var(--c);
+  box-shadow: inset 0 -10px 0 rgba(0,0,0,.18), 0 8px 18px rgba(0,0,0,.4);
+}
+.gift .bow { position: absolute; left: 50%; bottom: 58px; width: 64px; margin-left: -32px;
+  text-align: center; font-size: 50px; line-height: 1; filter: var(--bf, brightness(1)) drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.gift .lid {
+  bottom: 62px; width: 104px; height: 22px; border-radius: 5px;
+  background: linear-gradient(90deg, transparent 46px, var(--r) 46px, var(--r) 58px, transparent 58px), var(--c);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.2), inset 0 4px 0 rgba(255,255,255,.18);
+}
+.tag {
+  margin-top: 12px; background: var(--card); color: var(--ink); font-weight: 900;
+  font-size: 23px; padding: 4px 14px 4px 22px; border-radius: 4px 14px 14px 4px; position: relative;
+  box-shadow: 0 4px 10px rgba(0,0,0,.35); white-space: nowrap; text-align: center;
+  transform: rotate(-3deg);
+}
+.tag::before { content: ""; position: absolute; left: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: var(--sky-mid); }
+.tag::after { content: " ✓"; color: transparent; }
+.present.opened .tag::after { color: var(--green); }
+
+/* ---------- snowy ground ---------- */
+.ground { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; height: 150px; }
+.ground svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- overlay & reveal ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(40, 20, 80, .55), rgba(2, 4, 16, .92));
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); padding: 16px;
+}
+.overlay.show { display: flex; animation: fade .3s ease both; }
+@keyframes fade { from { opacity: 0; } }
+
+.confirm {
+  background: var(--card); color: var(--ink); border-radius: 22px; padding: 28px 24px 24px; text-align: center;
+  max-width: 360px; width: 100%; box-shadow: 0 0 0 6px var(--red), 0 0 0 12px var(--card), 0 20px 60px rgba(0,0,0,.6);
+  animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+.confirm .eyes { font-size: 54px; line-height: 1; animation: peek 1.4s ease-in-out infinite; display: inline-block; }
+@keyframes peek { 0%,100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+.confirm h2 { font-family: "Mountains of Christmas", cursive; font-size: 34px; margin: 10px 0 6px; color: var(--red); }
+.confirm p { margin: 0 0 20px; font-weight: 700; color: #6b4a2f; }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 900; font-size: 17px;
+  padding: 12px 22px; border-radius: 999px; color: #fff; background: var(--green);
+  box-shadow: 0 5px 0 #075a2c; transition: transform .1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #075a2c; }
+.btn.no { background: #8a7a6a; box-shadow: 0 5px 0 #5c5045; }
+
+.stage { position: relative; width: min(420px, 100%); height: min(560px, 88dvh); display: none; }
+.stage.show { display: block; }
+.rays {
+  position: absolute; left: 50%; top: 52%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
+  background: repeating-conic-gradient(rgba(255, 220, 120, .22) 0deg 9deg, transparent 9deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%);
+  opacity: 0; transform: scale(.2); pointer-events: none;
+}
+.stage.opened .rays { animation: raysIn .8s ease-out forwards, spin 18s linear infinite; }
+@keyframes raysIn { to { opacity: 1; transform: scale(1); } }
+@keyframes spin { to { rotate: 360deg; } }
+
+.big { position: absolute; left: 50%; bottom: 6%; width: 0; height: 0; }
+.big .gift { position: absolute; left: 0; bottom: 0; transform: translateX(-50%) scale(2.2); transform-origin: 50% 100%; }
+.stage.shaking .gift { animation: shake .9s ease-in-out 2 both; }
+@keyframes shake {
+  0%,100% { transform: translateX(-50%) scale(2.2) rotate(0); }
+  15% { transform: translateX(-52%) scale(2.25, 2.15) rotate(-6deg); }
+  30% { transform: translateX(-48%) scale(2.15, 2.25) rotate(6deg); }
+  45% { transform: translateX(-53%) scale(2.25, 2.15) rotate(-9deg); }
+  60% { transform: translateX(-47%) scale(2.15, 2.3) rotate(9deg); }
+  80% { transform: translateX(-50%) scale(2.3, 2.1) rotate(0); }
+}
+.stage.opened .gift { animation: none; }
+.stage.opened .gift .lid, .stage.opened .gift .bow { animation: lidOff 1s cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes lidOff {
+  to { transform: translate(60px, -260px) rotate(200deg); opacity: 0; }
+}
+
+.card {
+  position: absolute; left: 50%; bottom: 14%; width: min(360px, 92%); transform: translate(-50%, 40%) scale(.2);
+  background: var(--card); color: var(--ink); border-radius: 20px; padding: 26px 20px 22px; text-align: center;
+  box-shadow: 0 0 0 5px var(--gold), 0 18px 50px rgba(0,0,0,.6); opacity: 0;
+  background-image:
+    radial-gradient(circle at 12px 12px, var(--red) 3px, transparent 4px),
+    radial-gradient(circle at 12px 12px, var(--green) 3px, transparent 4px);
+  background-size: 24px 24px, 24px 24px; background-position: 0 0, 12px 12px;
+  background-repeat: repeat-x; background-color: var(--card);
+}
+.stage.opened .card { animation: cardUp .9s .35s cubic-bezier(.25, 1.4, .5, 1) forwards; }
+@keyframes cardUp { to { opacity: 1; transform: translate(-50%, 0) scale(1); bottom: 22%; } }
+.card .lead { font-weight: 800; font-size: 17px; color: #6b4a2f; margin: 10px 0 2px; }
+.card .who {
+  font-family: "Mountains of Christmas", cursive; font-weight: 700; font-size: clamp(46px, 13vw, 64px);
+  color: var(--red); line-height: 1.05; margin: 2px 0 10px; min-height: 1.05em;
+  text-shadow: 0 3px 0 rgba(0,0,0,.12);
+}
+.card .who span { display: inline-block; opacity: 0; transform: translateY(30px) scale(.3) rotate(-30deg); }
+.card .who span.in { animation: letter .5s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+@keyframes letter { to { opacity: 1; transform: none; } }
+.dish { border-top: 2px dashed #e2cfa9; padding-top: 14px; opacity: 0; transform: translateY(16px); transition: all .6s cubic-bezier(.3, 1.5, .5, 1); }
+.dish.in { opacity: 1; transform: none; }
+.dish .lead { margin-top: 0; }
+.dish .what { font-size: 24px; font-weight: 900; color: var(--green); }
+.dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+.card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.card .btn.in { opacity: 1; pointer-events: auto; }
+.hat { position: absolute; top: -34px; left: -18px; font-size: 52px; transform: rotate(-24deg); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .star { animation: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" class="fx"></canvas>
+
+
+<header>
+  <h1>Super Secret Santa</h1>
+  <div class="year">CHRISTMAS ✦ 2026</div>
+  <p class="prompt">Tap your present to reveal your secret mission</p>
+</header>
+
+<main><div class="grid" id="grid"></div></main>
+
+<div class="ground" aria-hidden="true">
+  <svg viewBox="0 0 1200 150" preserveAspectRatio="none">
+    <path d="M0 88 C 250 74 450 98 700 88 S 1050 76 1200 82 V150 H0z" fill="#dfe9ff"/>
+    <path d="M0 112 C 300 104 650 120 1200 108 V150 H0z" fill="#ffffff"/>
+  </svg>
+</div>
+<canvas id="pets" class="fx"></canvas>
+
+<div class="overlay" id="overlay">
+  <div class="confirm" id="confirm" role="dialog" aria-modal="true">
+    <div class="eyes">👀</div>
+    <h2 id="confirmTitle">Are you really …?</h2>
+    <p>No peeking at anyone else's! Santa is watching…</p>
+    <div class="btns">
+      <button class="btn" id="yes">Yes, it's me!</button>
+      <button class="btn no" id="no">Oops, no</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="rays"></div>
+    <div class="big" id="big"></div>
+    <div class="card" role="dialog" aria-modal="true" aria-live="polite">
+      <div class="hat">🎅</div>
+      <div class="lead" id="lead"></div>
+      <div class="who" id="who"></div>
+      <div class="dish" id="dish">
+        <div class="lead">…and for Christmas lunch, please bring</div>
+        <div class="plate" id="plate">🍽️</div>
+        <div class="what" id="what"></div>
+      </div>
+      <button class="btn" id="done">Ho ho ho, got it! 🤫</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" class="fx"></canvas>
+
+<script>
+// Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
+// legible in view-source; it is not security, just no accidental spoilers.
+const DATA = {"names": ["Addy", "Andy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0afb41d4d0ab8403", "entries": {"Addy": "GkYhHRJNRkBmVAAUB1EDAFlTVREc", "Andy": "GkwlF1cECgMWHUQWLF8PB0EZV18gFAEdEAIHEEZeEEdGbQ==", "Angela": "GkwkCgAIXkNKQhZjC1UXREESV0BRRy4LFEcx", "Colin": "GE0jGg1RE0ROFBMmRgFRBUJLVUVQJk0x", "Ed": "HkZxDwIbFh1EFidRFA5RUlxcMgFCQQUKUVQXUUZt", "James": "EUMsARdJQ0pCFmENUxcQCAwYVlxSJAoIEQASPA==", "Oscar": "FFExDh9JQ0pCFnMWQRdDBA5LFENDPRwWFQEQFg8WXBEGVQdfD0Bl", "Romy": "CU0nGF0EFUAYEUZnBVcEQh4UX107AANZQxUTBFJYClNGbQ=="}};
+
+const COLOURS = [
+  ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
+  ["#ffd34d", "#e0122b"], ["#ff6fae", "#ffffff"], ["#0fb3b3", "#ffd34d"], ["#f4f8ff", "#11904a"],
+];
+const DISH_EMOJI = [["potato", "🥔"], ["carrot", "🥕"], ["sprout", "🥬"], ["parsnip", "🥕"],
+  ["cabbage", "🥬"], ["salad", "🥗"], ["bread", "🥖"], ["stuffing", "🥖"], ["cheese", "🧀"], ["pig", "🥓"],
+  ["sauce", "🫙"], ["gravy", "🫗"], ["pudding", "🍮"], ["cauliflower", "🥦"], ["broccoli", "🥦"], ["bean", "🫘"],
+  ["mushroom", "🍄"], ["onion", "🧅"], ["corn", "🌽"], ["pie", "🥧"], ["roast", "🥘"]];
+
+function decode(name) {
+  const key = new TextEncoder().encode(name + DATA.salt);
+  const raw = atob(DATA.entries[name]);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ key[i % key.length];
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+// The bow is the ribbon emoji, recoloured towards each ribbon colour.
+const BOW_FILTER = { "#ffd34d": "hue-rotate(45deg) saturate(1.8) brightness(1.2)", "#ffffff": "grayscale(1) brightness(1.7)",
+  "#11904a": "hue-rotate(140deg) saturate(1.3)" };
+function giftHTML(c, r) {
+  return `<div class="gift" style="--c:${c};--r:${r};--bf:${BOW_FILTER[r] || "brightness(1)"}"><div class="box"></div><div class="lid"></div><div class="bow">🎀</div></div>`;
+}
+
+// ---------- grid ----------
+const grid = document.getElementById("grid");
+DATA.names.forEach((name, i) => {
+  const [c, r] = COLOURS[i % COLOURS.length];
+  const b = document.createElement("button");
+  b.className = "present";
+  b.style.setProperty("--in", (0.15 + i * 0.12) + "s");
+  b.innerHTML = giftHTML(c, r) + `<div class="tag"></div>`;
+  b.querySelector(".tag").textContent = name;
+  b.addEventListener("click", () => ask(name, c, r, b));
+  grid.appendChild(b);
+});
+
+// ---------- reveal flow ----------
+const overlay = document.getElementById("overlay");
+const confirmBox = document.getElementById("confirm");
+const stage = document.getElementById("stage");
+let current = null;
+const timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+function ask(name, c, r, el) {
+  current = { name, c, r, el };
+  document.getElementById("confirmTitle").textContent = `Are you really ${name}?`;
+  confirmBox.style.display = "";
+  stage.className = "stage";
+  overlay.classList.add("show");
+  document.getElementById("yes").focus();
+}
+
+const anims = [];
+const anim = (el, frames, opts) => { const a = el.animate(frames, opts); anims.push(a); return a; };
+
+// Keyframes that carry the big present from the tapped one's spot and size to the
+// middle. Both transforms pivot on the bottom centre (transform-origin 50% 100%).
+function flyFrames() {
+  const from = current.el.querySelector(".gift").getBoundingClientRect();
+  const dest = document.querySelector("#big .gift").getBoundingClientRect();
+  const s = from.width / 104;
+  const dx = (from.left + from.width / 2) - (dest.left + dest.width / 2), dy = from.bottom - dest.bottom;
+  return [
+    { transform: `translate(${dx}px, ${dy}px) translateX(-50%) scale(${s}) rotate(0deg)` },
+    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) translateX(-50%) scale(${(s + 2.2) / 2}) rotate(-8deg)`, offset: 0.5 },
+    { transform: `translate(0px, 0px) translateX(-50%) scale(2.35) rotate(3deg)`, offset: 0.85 },
+    { transform: `translate(0px, 0px) translateX(-50%) scale(2.2) rotate(0deg)` },
+  ];
+}
+
+function close() {
+  timers.splice(0).forEach(clearTimeout);
+  anims.splice(0).forEach(a => a.cancel());
+  overlay.classList.remove("show");
+  stage.className = "stage";
+  if (current) { current.el.querySelector(".gift").style.visibility = ""; current.el.focus(); }
+}
+document.getElementById("no").onclick = close;
+// "Got it" plays the opening backwards: card down, lid back on, present flies home.
+document.getElementById("done").onclick = () => {
+  const done = document.getElementById("done");
+  done.classList.remove("in");
+  const keep = { duration: 0, fill: "forwards" };
+  const big = document.querySelector("#big .gift");
+  anim(stage.querySelector(".card"), [{ opacity: 0, transform: "translate(-50%, 40%) scale(.2)" }], { ...keep, duration: 450, easing: "ease-in" });
+  anim(stage.querySelector(".rays"), [{ opacity: 0 }], { ...keep, duration: 500 });
+  const lidFrom = { transform: "translate(60px, -260px) rotate(200deg)", opacity: 0 };
+  anim(big.querySelector(".lid"), [lidFrom, { transform: "translateX(-50%)", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+  anim(big.querySelector(".bow"), [lidFrom, { transform: "none", opacity: 1 }], { ...keep, duration: 500, delay: 300, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+  const f = flyFrames();
+  anim(big, [f[3], { ...f[2], offset: 0.15 }, f[1], f[0]], { ...keep, duration: 650, delay: 900, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  later(1550, () => {
+    current.el.querySelector(".gift").style.visibility = "";
+    current.el.classList.add("opened");
+    anim(overlay, [{ opacity: 0 }], { ...keep, duration: 300 }).finished.then(close);
+  });
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.classList.contains("show")) close(); });
+
+document.getElementById("yes").onclick = () => {
+  const { name, c, r } = current;
+  const [to, dish] = decode(name);
+  confirmBox.style.display = "none";
+  document.getElementById("big").innerHTML = giftHTML(c, r);
+  document.getElementById("lead").textContent = `${name}, you are Secret Santa for…`;
+  const who = document.getElementById("who");
+  who.innerHTML = "";
+  [...to].forEach(ch => { const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch; who.appendChild(s); });
+  document.getElementById("what").textContent = dish;
+  const lower = dish.toLowerCase();
+  document.getElementById("plate").textContent = (DISH_EMOJI.find(([k]) => lower.includes(k)) || [0, "🍽️"])[1];
+  const dishEl = document.getElementById("dish"), done = document.getElementById("done");
+  dishEl.classList.remove("in"); done.classList.remove("in");
+
+  stage.className = "stage show";
+  // Lift the tapped present out of the grid and hide the original.
+  const frames = flyFrames();
+  current.el.querySelector(".gift").style.visibility = "hidden";
+  anim(document.querySelector("#big .gift"), frames, { duration: 650, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  later(750, () => stage.classList.add("shaking"));
+  later(2600, () => {
+    stage.classList.remove("shaking");
+    stage.classList.add("opened");
+    const rect = document.getElementById("big").getBoundingClientRect();
+    burst(rect.left, rect.top - 120, 220);
+  });
+  const letters = who.querySelectorAll("span");
+  letters.forEach((s, i) => later(3300 + i * 110, () => s.classList.add("in")));
+  const after = 3300 + letters.length * 110 + 400;
+  later(after, () => { burst(innerWidth / 2, innerHeight * 0.35, 140); });
+  later(after + 700, () => dishEl.classList.add("in"));
+  later(after + 1600, () => done.classList.add("in"));
+};
+
+// ---------- stars ----------
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement("div");
+  s.className = "star";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = Math.random() * 60 + "vh";
+  s.style.setProperty("--d", (2 + Math.random() * 4) + "s");
+  s.style.setProperty("--delay", (-Math.random() * 5) + "s");
+  document.body.appendChild(s);
+}
+
+// ---------- snow ----------
+(function snow() {
+  const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  let w, h, flakes = [];
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(500, w * h / 2500));
+    flakes = Array.from({ length: n }, () => mk(true));
+  };
+  const mk = (anywhere) => {
+    const z = Math.random();
+    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: 1 + z * 3.2, s: .4 + z * 1.4,
+      a: Math.random() * Math.PI * 2, o: .35 + z * .6 };
+  };
+  resize(); addEventListener("resize", resize);
+  let t = 0;
+  (function frame() {
+    t += .01;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#fff";
+    for (const f of flakes) {
+      f.y += f.s; f.a += .01;
+      f.x += Math.sin(f.a) * .5 + Math.sin(t) * .3;
+      if (f.y > h + 10) Object.assign(f, mk(false));
+      ctx.globalAlpha = f.o;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  })();
+})();
+
+// ---------- confetti ----------
+const cc = document.getElementById("confetti"), cctx = cc.getContext("2d");
+let bits = [], running = false;
+function sizeConfetti() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cc.width = innerWidth * dpr; cc.height = innerHeight * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+sizeConfetti(); addEventListener("resize", sizeConfetti);
+const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
+const SHAPES = ["⭐", "❄️", "✨"];
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
+    bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, c: CONF[i % CONF.length], life: 1,
+      emoji: Math.random() < .12 ? SHAPES[i % SHAPES.length] : null });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.life > 0 && b.y < innerHeight + 40);
+  for (const b of bits) {
+    b.vy += .28; b.vx *= .985; b.vy *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .005;
+    cctx.save(); cctx.globalAlpha = Math.min(1, b.life * 2); cctx.translate(b.x, b.y); cctx.rotate(b.rot);
+    if (b.emoji) { cctx.font = "20px serif"; cctx.fillText(b.emoji, -10, 8); }
+    else { cctx.fillStyle = b.c; cctx.scale(1, Math.cos(b.rot * 3)); cctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); }
+    cctx.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick); else { running = false; cctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+// ---------- pets in floppy hats ----------
+// hat: crown position as a fraction of the image, head tilt (deg, negative leans
+// left), brim width as a fraction of image width. faces: which way the photo
+// looks, so they turn to face where they hop. from: the side they bounce in from
+// (1 = right), enter: seconds after load.
+const PETS = [
+  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25 }, faces: 1, from: 1, enter: 2 },
+  { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.075, tilt: -8, w: 0.28 }, faces: -1, from: -1, enter: 6 },
+];
+(function pets() {
+  const cv = document.getElementById("pets"), ctx = cv.getContext("2d");
+  const G = 0.5, SEG = 12;
+  let w, h;
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize(); addEventListener("resize", resize);
+  const ground = () => h - Math.min(40, h * 0.05);
+
+  const pets = PETS.map((p, i) => {
+    const img = new Image(); img.src = p.src;
+    return { ...p, img, x: null, y: 0, vx: 0, vy: 0, rot: 0, vrot: 0,
+      flip: -p.from * p.faces, face: -p.from * p.faces, sq: 0, entering: true, nextHop: p.enter * 60, chain: null };
+  });
+  const size = p => {
+    const ratio = p.img.naturalHeight / p.img.naturalWidth || 1;
+    const dw = Math.min(p.max, w * p.width, h * 0.26 / ratio);
+    return [dw, dw * ratio];
+  };
+  // Raise the snowbank to a bit over half the pets' height (0.43 is where the back snow
+  // layer's surface sits in the .ground SVG), reserve the pets' height plus hats
+  // below the presents, and scale the presents to fill what is left.
+  const main = document.querySelector("main");
+  const fitLayout = () => {
+    const loaded = pets.filter(p => p.img.naturalWidth);
+    if (!loaded.length) return;
+    const feet = h - ground();
+    const avg = loaded.reduce((a, p) => a + size(p)[1], 0) / loaded.length;
+    document.querySelector(".ground").style.height = (feet + avg * 0.6) / 0.43 + "px";
+    const top = Math.max(...loaded.map(p => { const [dw, dh] = size(p); return Math.max(dh, (1 - p.hat.y) * dh + 0.25 * dw); }));
+    main.style.setProperty("--pet-zone", feet + top + "px");
+    const cs = getComputedStyle(main);
+    const W = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let best = { s: 0, c: 1 };
+    for (let c = 1; c <= DATA.names.length; c++) {
+      grid.style.setProperty("--cols", c);
+      const s = Math.min(W / grid.offsetWidth, H / grid.offsetHeight);
+      if (s > best.s) best = { s, c };
+    }
+    grid.style.setProperty("--cols", best.c);
+    grid.style.setProperty("--s", Math.min(best.s, 1.5));
+  };
+  pets.forEach(p => p.img.addEventListener("load", fitLayout));
+  addEventListener("resize", fitLayout);
+  if (document.fonts) document.fonts.ready.then(fitLayout);
+  // pet-local (origin at bottom-centre of the photo) -> screen
+  const toWorld = (p, lx, ly) => {
+    const sx = lx * p.flip * (1 + p.sq), sy = ly * (1 - p.sq);
+    const c = Math.cos(p.rot), s = Math.sin(p.rot);
+    return [p.x + sx * c - sy * s, p.y + sx * s + sy * c];
+  };
+  const hatFrame = p => {
+    const [dw, dh] = size(p), t = p.hat.tilt * Math.PI / 180;
+    const ax = p.hat.x * dw - dw / 2, ay = p.hat.y * dh - dh;
+    const bw = p.hat.w * dw / 2, H = p.hat.w * dw * 1.55;
+    return { ax, ay, bw, H, ux: Math.sin(t), uy: -Math.cos(t), rx: Math.cos(t), ry: Math.sin(t) };
+  };
+  const rest = (p, f, i) => toWorld(p, f.ax + f.ux * f.H * i / SEG, f.ay + f.uy * f.H * i / SEG);
+
+  let frame = 0;
+  function step(p) {
+    const gy = ground();
+    if (p.x === null) { if (!p.img.naturalWidth) return; p.x = p.from > 0 ? w + size(p)[0] : -size(p)[0]; p.y = gy; }
+    p.vy += G; p.x += p.vx; p.y += p.vy;
+    if (p.y >= gy) {
+      if (p.vy > 3) p.sq = Math.min(0.28, p.vy * 0.018);
+      p.y = gy; p.vy = p.vy > 6 ? -p.vy * 0.25 : 0; p.vx *= 0.8;
+      p.vrot += -p.rot * 0.08; p.vrot *= 0.8;
+      if (p.entering && frame > p.nextHop && p.vy === 0) {
+        const dir = -p.from;
+        p.vy = -(9 + Math.random() * 2); p.vx = dir * (5 + Math.random());
+        p.face = dir * p.faces; p.vrot = dir * 0.04;
+        p.nextHop = frame + 6;
+      } else if (frame > p.nextHop && p.vy === 0) {
+        const [dw] = size(p);
+        let dir = Math.random() < 0.5 ? -1 : 1;
+        if (p.x < dw) dir = 1; else if (p.x > w - dw) dir = -1;
+        p.vy = -(7 + Math.random() * 6); p.vx = dir * (1.5 + Math.random() * 3);
+        p.face = dir * p.faces; p.vrot = dir * 0.03;
+        p.nextHop = frame + 70 + Math.random() * 180;
+      }
+    } else {
+      p.vrot += (p.vx * 0.03 - p.rot) * 0.05;
+    }
+    p.rot += p.vrot;
+    p.sq *= 0.85;
+    p.flip += (p.face - p.flip) * 0.2; // turn round by squeezing through zero width, so the hat follows
+    const [dw] = size(p);
+    if (p.entering) {
+      const target = p.from > 0 ? w * 0.68 : w * 0.32;
+      if (p.from > 0 ? p.x <= target : p.x >= target) { p.entering = false; p.nextHop = frame + 90; }
+    } else {
+      p.x = Math.max(dw / 2, Math.min(w - dw / 2, p.x));
+    }
+
+    // hat: verlet chain from the brim, stiff at the base and floppy at the tip
+    const f = hatFrame(p);
+    if (!p.chain) p.chain = Array.from({ length: SEG + 1 }, (_, i) => { const r = rest(p, f, i); return { x: r[0], y: r[1], px: r[0], py: r[1] }; });
+    const L = f.H / SEG;
+    for (let i = 2; i <= SEG; i++) {
+      const c = p.chain[i], vx = (c.x - c.px) * 0.8, vy = (c.y - c.py) * 0.8;
+      c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + 0.5;
+      // pull towards the upright shape once per step; doing it inside the
+      // constraint loop fights the length constraint and jitters
+      const r = rest(p, f, i), stiff = 0.18 * Math.pow(1 - i / SEG, 2);
+      c.x += (r[0] - c.x) * stiff; c.y += (r[1] - c.y) * stiff;
+    }
+    for (let i = 0; i < 2; i++) { const r = rest(p, f, i); Object.assign(p.chain[i], { x: r[0], y: r[1], px: r[0], py: r[1] }); }
+    // Bend limit: keeping point i at least MIN from point i-2 caps each joint at
+    // about 20 degrees, so the hat droops in a curve instead of folding back.
+    const MIN = 2 * L * Math.cos(10 * Math.PI / 180);
+    for (let k = 0; k < 6; k++) {
+      for (let i = 2; i <= SEG; i++) {
+        const a = p.chain[i - 1], b = p.chain[i];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = (d - L) / d;
+        b.x -= dx * m; b.y -= dy * m;
+        const o = p.chain[i - 2], ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey) || 1;
+        if (e < MIN) { b.x = o.x + ex / e * MIN; b.y = o.y + ey / e * MIN; }
+      }
+    }
+  }
+
+  function drawHat(p) {
+    const f = hatFrame(p), ch = p.chain, n = ch.length - 1;
+    // Drawn as a union of circles along a Catmull-Rom curve through the chain: a
+    // tapered tube can't turn inside out the way an offset outline can.
+    const samples = [];
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < n; i++) {
+      const a = ch[Math.max(0, i - 1)], b = ch[i], c = ch[i + 1], d = ch[Math.min(n, i + 2)];
+      for (let k = 0; k < 6; k++) {
+        const t = k / 6, T = (i + t) / n;
+        samples.push([cr(a.x, b.x, c.x, d.x, t), cr(a.y, b.y, c.y, d.y, t), f.bw * Math.pow(1 - T, 0.85) + 2, T]);
+      }
+    }
+    samples.push([ch[n].x, ch[n].y, 2, 1]);
+    // Circles near the base would bulge below the brim, so clip those to above it.
+    const K = f.bw * 20;
+    const clipAboveBrim = () => {
+      const q = [[-K, 0], [K, 0], [K, K], [-K, K]].map(([s, u]) => toWorld(p, f.ax + f.rx * s + f.ux * u, f.ay + f.ry * s + f.uy * u));
+      ctx.beginPath(); ctx.moveTo(...q[0]); q.slice(1).forEach(pt => ctx.lineTo(...pt)); ctx.clip();
+    };
+    const circles = (pad, base) => {
+      ctx.beginPath();
+      for (const [x, y, r, T] of samples) if ((T < 0.3) === base) { ctx.moveTo(x + r + pad, y); ctx.arc(x, y, r + pad, 0, Math.PI * 2); }
+      ctx.fill();
+    };
+    for (const [colour, pad] of [["#9c0718", 2], ["#e0122b", 0]]) {
+      ctx.fillStyle = colour;
+      ctx.save(); clipAboveBrim(); circles(pad, true); ctx.restore();
+      circles(pad, false);
+    }
+    // fur brim and pompom
+    const bl = toWorld(p, f.ax - f.rx * f.bw * 1.1, f.ay - f.ry * f.bw * 1.1);
+    const br = toWorld(p, f.ax + f.rx * f.bw * 1.1, f.ay + f.ry * f.bw * 1.1);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#d9dee8"; ctx.lineWidth = f.bw * 0.55;
+    ctx.beginPath(); ctx.moveTo(...bl); ctx.lineTo(...br); ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = f.bw * 0.4;
+    ctx.beginPath(); ctx.moveTo(bl[0], bl[1] - 2); ctx.lineTo(br[0], br[1] - 2); ctx.stroke();
+    const tip = ch[n];
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(tip.x, tip.y, f.bw * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function draw(p) {
+    if (!p.img.complete || !p.img.naturalWidth) return;
+    const [dw, dh] = size(p);
+    ctx.save();
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.flip * (1 + p.sq), 1 - p.sq);
+    ctx.shadowColor = "rgba(0,0,30,.35)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
+    ctx.drawImage(p.img, -dw / 2, -dh, dw, dh);
+    ctx.restore();
+    drawHat(p);
+  }
+
+  // Physics runs at a fixed 60 steps a second, so 120 Hz screens don't double the speed.
+  let last = performance.now(), acc = 0;
+  (function loop(now = last) {
+    acc = Math.min(acc + now - last, 250); last = now;
+    while (acc >= 1000 / 60) { frame++; for (const p of pets) step(p); acc -= 1000 / 60; }
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pets) if (p.x !== null) draw(p);
+    requestAnimationFrame(loop);
+  })();
+
+})();
+</script>
+</body>
+</html>
