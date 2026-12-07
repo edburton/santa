@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "fb109254baf47678", "entries": {"Addy": "GkYlFwEHXVEbHhUWMAQCFFRXVVogAwFbOw==", "Angela": "Gkw1CgEYRE4REmtdVEcWQRZbQ1dDVyQdRTg=", "Colin": "GE0pDUxKQhNyS1dUUEISB0FUUxVl", "Ed": "HkYpEVJRSxAZFEAiB0FbX1FUKhMDEBFTUVdQRwdDOw==", "James": "EUMsARcfQB0QG2JcUxFBD1oXVFtZJAoIEQBEPw==", "Oscar": "FFEpAB8DERMcGRB3RhcSFVFbRRdLPwEMFAYVQkZZTVoVVgMCCVoVaw==", "Romy": "CU0uFgoLXxIVEhdnAwYDFBEWWFY7AANZFRZEVl9bW1NAPA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "9d14f71955a7dc45", "entries": {"Addy": "GkY2FlQdExhGFWNcURUCVgYBVVIkRjk=", "Angela": "GkwiAU5NGUZjWwdERRlFWhVWEAxRRmMz", "Colin": "GE0tDQpARh0URHVDXFRRQUQFFldQYTI=", "Ed": "HkZzBVxRFRUdGRd2AEIIClJZKhNcFhFXDlJUSlAXPA==", "James": "EUMuCh9QChMYRhVhUFJGQV4KQ1ZZKw8GAAdKRmw=", "Oscar": "FFEiDxVcCFAWShcTe0dAEkQBD0cVPAMRDgdNFxFDD0NZGVdUAlgKQWk=", "Romy": "CU0iCloFQxZKFxNqVFIEF0JDW1s7AANZShBEUgBeX14XaA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -364,6 +364,9 @@ const big = $("big"), done = $("done"), dishEl = $("dish"), who = $("who");
 let current = null;
 const timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+// Pets don't start new hops during a reveal: 1 = until the feast burst, 2 = until its emoji have left.
+let petsHold = 0;
+const hopsHeld = () => { if (petsHold === 2 && !bits.some(b => b.emoji)) petsHold = 0; return petsHold > 0; };
 
 function ask(name, el) {
   current = { name, el };
@@ -393,6 +396,7 @@ function flyFrames() {
 }
 
 function close() {
+  if (petsHold === 1) petsHold = 0;
   timers.splice(0).forEach(clearTimeout);
   anims.splice(0).forEach(a => a.cancel());
   overlay.classList.remove("show");
@@ -429,6 +433,7 @@ $("yes").onclick = () => {
   const { name, el } = current;
   const [to, dish] = decode(name);
   confirmBox.style.display = "none";
+  petsHold = 1;
   big.replaceChildren(el.querySelector(".gift").cloneNode(true));
   $("lead").textContent = `${name}, you are Secret Santa for…`;
   who.textContent = to; who.classList.remove("in");
@@ -461,6 +466,7 @@ $("yes").onclick = () => {
   const servedAt = after + 2300;
   later(servedAt, () => {
     dishEl.classList.add("served");
+    petsHold = 2;
     const r = $("plate").getBoundingClientRect();
     burst(r.left + r.width / 2, r.bottom, 90, FEAST);
   });
@@ -691,6 +697,8 @@ const PETS = [
         p.vy = -(9 + Math.random() * 2) * HOP * p.jump; p.vx = dir * (5 + Math.random()) * HOP;
         p.face = dir * p.faces; p.vrot = dir * 0.04;
         p.nextHop = frame + 6;
+      } else if (frame > p.nextHop && p.vy === 0 && hopsHeld()) {
+        p.nextHop = frame + 20 + Math.random() * 100; // so they don't all go at once when released
       } else if (frame > p.nextHop && p.vy === 0) {
         const [dw] = size(p);
         let dir = Math.random() < 0.5 ? -1 : 1;
