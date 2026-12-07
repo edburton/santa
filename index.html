@@ -173,7 +173,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 @keyframes raysIn { to { opacity: 1; transform: scale(1); } }
 @keyframes spin { to { rotate: 360deg; } }
 
-/* Box (145px tall at scale 2.2) centred on the open card: card bottom 22%, ~356px tall. */
+/* Box (145px tall at scale 2.2) centred on the open card: card bottom 22%, ~356px tall.
+   178px and 72px are repeated in .rays top and .card transform-origin. */
 .big { position: absolute; left: 50%; bottom: calc(22% + 178px - 72px); width: 0; height: 0; }
 .big .gift { position: absolute; left: 0; bottom: 0; transform: translateX(-50%) scale(2.2); transform-origin: 50% 100%; }
 /* will-change keeps the big present from being redrawn on each squash of the shake.
@@ -212,9 +213,8 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .card .who {
   font-weight: 700; font-size: clamp(46px, 13vw, 64px);
   color: var(--red); line-height: 1.05; margin: 2px 0 10px; min-height: 1.05em;
-  text-shadow: 0 3px 0 rgba(0,0,0,.12);
+  text-shadow: 0 3px 0 rgba(0,0,0,.12); opacity: 0;
 }
-.card .who { opacity: 0; }
 .card .who.in { opacity: 1; animation: namePop .55s cubic-bezier(.2, 2.2, .4, 1) both; }
 @keyframes namePop { from { opacity: 0; transform: scale(.1); } 15% { opacity: 1; } }
 .dish { border-top: 2px dashed #e2cfa9; padding-top: 14px; opacity: 0; transform: translateY(16px); transition: all .6s cubic-bezier(.3, 1.5, .5, 1); }
@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "d0a39fb1edb50cca", "entries": {"Addy": "GkYuGAlVEhEVRkBjAABCVlEBAQAmAUYk", "Angela": "GkwiAU5NRBIzXFgVFhEVCxZURAwGEmMz", "Colin": "GE0+BgMdEk0TGyQQVAQAQkZRFgAEYTI=", "Ed": "HkYnXw1aV0ROEUcnA0BcCgUNKhMBQkFQUQMHQgBGPw==", "James": "EUMiFhAFQkMfGUQyWAIXQlxeQwENKw8GAAcXEjw=", "Oscar": "FFEiDxUBXAARFUZAcxcREUZVDxBBPAMRDgcQQ0FEUBIKEQcFAVpeQT4=", "Romy": "CU0sHQBJQx8ZRDFQAgFCExAMDQg9AU0KEEUHVVAIBRM4"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "37e2b2307ae6053e", "entries": {"Addy": "GkYlF1RSCVNAHhMSZQQBFlNUUQcgAwFbbg==", "Angela": "Gkw1CgEYERtFEDBdUkNDQRVZRFRHCiQdRTg=", "Colin": "GE0mCANWREceQhBxQlIAARZDVEYGJk0x", "Ed": "HkZ8RAZTEBAfEBUiBENcXFUJKhNWRUVRCldWQ1JDOA==", "James": "EUMsARdKFUkSQGJaV0RBDFgQV18EJAoIEQARag==", "Oscar": "FFEgDh5aWUceQhBxQkISFlNcRhMWPwEMFAZAFxJbFloTUlYCClgSaA==", "Romy": "CU0oHREbRRAxU1RVF0dFWV5cXAtyHBkMVVEMXAUQbg=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -409,7 +409,7 @@ $("no").onclick = () => {
   if (current && current.el.classList.contains("opened")) { current.el.classList.remove("opened"); lockOthers(null); }
   close();
 };
-// "Got it" plays the opening backwards: card down, lid back on, present flies home.
+// "Got it" plays the opening backwards: card into the box, lid back on, present flies home.
 done.onclick = () => {
   done.classList.remove("in");
   const keep = { duration: 0, fill: "forwards" };
@@ -448,23 +448,21 @@ $("yes").onclick = () => {
   const frames = flyFrames();
   el.querySelector(".gift").style.visibility = "hidden";
   anim(big.firstChild, frames, { duration: 650, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  // Timeline in ms. The gaps before nameAt and servedAt are the beats for reading each lead line.
+  const openAt = 2600, nameAt = 4800, dishAt = 6200, servedAt = 7800;
   later(750, () => stage.classList.add("shaking"));
-  later(2600, () => {
+  later(openAt, () => {
     stage.classList.remove("shaking");
     stage.classList.add("opened");
     const rect = big.getBoundingClientRect();
     burst(rect.left, rect.top - 120, 220, SNOW);
   });
-  // Each lead line gets a beat on its own before its answer appears.
-  const nameAt = 4800;
   later(nameAt, () => {
     who.classList.add("in");
     const r = who.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140, STARS);
   });
-  const after = nameAt + 700;
-  later(after + 700, () => dishEl.classList.add("in"));
-  const servedAt = after + 2300;
+  later(dishAt, () => dishEl.classList.add("in"));
   later(servedAt, () => {
     dishEl.classList.add("served");
     petsHold = 2;
@@ -539,7 +537,7 @@ const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", 
 // Each burst's emoji, mixed in with the paper at rate; kick is the pets' jolt (height goes with its square).
 const SNOW = { rate: .15, size: 28, kick: 3, set: ["❄️"] };
 const STARS = { rate: .15, size: 42, kick: 4.5, set: ["⭐", "🌟", "✨"] };
-const FEAST = { rate: .4, size: 58, kick: 6, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
+const FEAST = { rate: .4, size: 58, kick: 6, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"] };
 const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
 const SPRITES = Object.fromEntries(SHAPES.map(e => {
