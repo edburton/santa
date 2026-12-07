@@ -214,9 +214,9 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
   color: var(--red); line-height: 1.05; margin: 2px 0 10px; min-height: 1.05em;
   text-shadow: 0 3px 0 rgba(0,0,0,.12);
 }
-.card .who span { display: inline-block; opacity: 0; transform: translateY(30px) scale(.3) rotate(-30deg); }
-.card .who span.in { animation: letter .5s cubic-bezier(.3, 1.8, .5, 1) forwards; }
-@keyframes letter { to { opacity: 1; transform: none; } }
+.card .who { opacity: 0; }
+.card .who.in { opacity: 1; animation: namePop .55s cubic-bezier(.2, 2.2, .4, 1) both; }
+@keyframes namePop { from { opacity: 0; transform: scale(.1); } 15% { opacity: 1; } }
 .dish { border-top: 2px dashed #e2cfa9; padding-top: 14px; opacity: 0; transform: translateY(16px); transition: all .6s cubic-bezier(.3, 1.5, .5, 1); }
 .dish.in { opacity: 1; transform: none; }
 .dish .lead { margin-top: 0; }
@@ -277,7 +277,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "3a93f2bc7521d765", "entries": {"Addy": "GkYhHRFNGRE0VwZDVFRQUwVQUxcc", "Angela": "GkwtBAEEQEMVE0RgDQJEQRJBC0NXQS4LFEcx", "Colin": "GE0jGg1SExsfRhAgEVJUVhEXVkNWJk0x", "Ed": "HkZhDlRKRB5CQXRUR10NUVpaMgFBQVpbA1cRBhVo", "James": "EUMsARdKQxUTRGILBEQVW19EVVpUJAoIEQARPA==", "Oscar": "FFEiDxVWDVgRShJAIUVAQUIBW0UVPAMRDgdHEhlED0YKQ1VUUV4KFWs=", "Romy": "CU0uFl8IVxFKEkAwVlJXEUIXWVs7AANZQBVMVQBbDAQVaA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "94167af2344e5d3f", "entries": {"Addy": "GkYuGFRRQhQbQURgVlAUBlQGUQcmAUYk", "Angela": "Gkw1CgEYGxgRFGUOB0FHFEQKQQVHCSQdRTg=", "Colin": "GE0pDUwVFBN0RQQHVhNHVRBWARE7", "Ed": "HkZ4UFVPFU1GEHBVQQlcAl8JMgFLFFJeUgQVVxFp", "James": "EUMiFhBYRhMaF0M2W1RHFAxbRFEKKw8GAAdKFmw=", "Oscar": "FFEiDxVcWFAUG0FEcEFBRxZQCEBGPAMRDgdNRxFBXhUOElFVVwpbRm4=", "Romy": "CU0uFlVdXxQbQURhUlNRRRNEXAg7AANZSkBEUFEICFURaQ=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -432,8 +432,7 @@ $("yes").onclick = () => {
   confirmBox.style.display = "none";
   big.replaceChildren(el.querySelector(".gift").cloneNode(true));
   $("lead").textContent = `${name}, you are Secret Santa for…`;
-  // A plain space would collapse between the inline-block letters.
-  who.replaceChildren(...[...to].map(ch => Object.assign(document.createElement("span"), { textContent: ch === " " ? "\u00a0" : ch })));
+  who.textContent = to; who.classList.remove("in");
   $("what").textContent = dish;
   const lower = dish.toLowerCase();
   $("plate").textContent = (DISH_EMOJI.find(([k]) => lower.includes(k)) || [0, "🍽️"])[1];
@@ -451,12 +450,14 @@ $("yes").onclick = () => {
     const rect = big.getBoundingClientRect();
     burst(rect.left, rect.top - 120, 220);
   });
-  const letters = who.querySelectorAll("span");
   // Each lead line gets a beat on its own before its answer appears.
   const nameAt = 4800;
-  letters.forEach((s, i) => later(nameAt + i * 110, () => s.classList.add("in")));
-  const after = nameAt + letters.length * 110 + 400;
-  later(after, () => burst(innerWidth / 2, innerHeight * 0.35, 140));
+  later(nameAt, () => {
+    who.classList.add("in");
+    const r = who.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 140);
+  });
+  const after = nameAt + 700;
   later(after + 700, () => dishEl.classList.add("in"));
   const servedAt = after + 2300;
   later(servedAt, () => {
