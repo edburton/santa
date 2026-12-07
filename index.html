@@ -223,8 +223,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .dish .what { font-size: 24px; font-weight: 900; color: var(--green); }
 .dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
 /* scale, not transform: the plate's bob animates transform */
-.dish .plate, .dish .what { opacity: 0; scale: .3; transition: opacity .3s, scale .5s cubic-bezier(.3, 1.8, .5, 1); }
-.dish .what { transition-delay: .15s; }
+.dish .plate, .dish .what { opacity: 0; scale: .1; transition: opacity .1s, scale .55s cubic-bezier(.2, 2.2, .4, 1); }
 .dish.served .plate, .dish.served .what { opacity: 1; scale: 1; }
 .card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .card .btn.in { opacity: 1; pointer-events: auto; }
@@ -277,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "94167af2344e5d3f", "entries": {"Addy": "GkYuGFRRQhQbQURgVlAUBlQGUQcmAUYk", "Angela": "Gkw1CgEYGxgRFGUOB0FHFEQKQQVHCSQdRTg=", "Colin": "GE0pDUwVFBN0RQQHVhNHVRBWARE7", "Ed": "HkZ4UFVPFU1GEHBVQQlcAl8JMgFLFFJeUgQVVxFp", "James": "EUMiFhBYRhMaF0M2W1RHFAxbRFEKKw8GAAdKFmw=", "Oscar": "FFEiDxVcWFAUG0FEcEFBRxZQCEBGPAMRDgdNRxFBXhUOElFVVwpbRm4=", "Romy": "CU0uFlVdXxQbQURhUlNRRRNEXAg7AANZSkBEUFEICFURaQ=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b8e907214bd67a99", "entries": {"Addy": "GkYhHUAURRtiUlYRVwMGVFYGXBsc", "Angela": "Gkw1CgEYQBRFG2JYU0JAQhRZQwBNViQdRTg=", "Colin": "GE0tDQobGkkZEnVAVFUGREVWFFpcYTI=", "Ed": "HkYjVgJcXFYQHRRAJ1dCDVBfKQsVXRcZU19XVEcHRms=", "James": "EUMuCh8LVkcVEBViWFMRRF9ZQVtVKw8GAAcRGjg=", "Oscar": "FFEpAB8HS0cVEBVwQ0ERF1NbEhlKPwEMFAYRGBJQRF8SU1UBC1gVPA==", "Romy": "CU0iCgFZFxscFxBiVQUBFhFBVlc7AANZEUwQX1ZeXFYWPw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -463,7 +462,7 @@ $("yes").onclick = () => {
   later(servedAt, () => {
     dishEl.classList.add("served");
     const r = $("plate").getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top, 70);
+    burst(r.left + r.width / 2, r.bottom, 90);
   });
   later(servedAt + 1200, () => done.classList.add("in"));
 };
