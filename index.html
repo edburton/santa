@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "ea68426fba2671b3", "entries": {"Addy": "GkYhHUdNFhpmV1JGAQBQVFZWBxEc", "Angela": "GkwtBAEEFkMaGBZgWQcRFRJGWEUDRy4LFEcx", "Colin": "GE0jGg0EExQUFBB0FAcAVhZEUBdQJk0x", "Ed": "HkY3DltBFh4WRCEAR1peVw5cMgEXQVVQUVdFA0A8", "James": "EUMsARccQxoYFmJfARFBW1gXUw5SJAoIEQBHPA==", "Oscar": "FFEiDxUADVcaGBIUJBAUQUVSXRETPAMRDgcREhZPXUZeRgAAUVlZEz8=", "Romy": "CU0uFgkIWBoYEhQ1AwZXFhERDV07AANZFhVDXlJbWAFAPA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "d99dc007f36b26b1", "entries": {"Addy": "GkYnFghQV0ZPEBJlA1cWAVNUAFAmAUYk", "Angela": "GkwmAQgYRhUZRjFfUUQSE0YNRlcWXiQdRTg=", "Colin": "GE0mCAMBShtIQxJyRQNSUkJBVxdSJk0x", "Ed": "HkY2VlQdQRwQFSVSQw5bUA5eMgEWGVoMBlVDUkRu", "James": "EUMoAVFIGRs0CldDFw9dFgBeVwxaLxUeRy4=", "Oscar": "FFEiDxUBVVhGTxASdRRGRRFXWhERPAMRDgcQShkTCkRYFwRSVQ1cFD8=", "Romy": "CU0iCgdYS0ZPEBJkB1RTQhQWDV87AANZF01MAgVZXlBEbg=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -536,10 +536,10 @@ function sizeConfetti() {
 }
 sizeConfetti(); addEventListener("resize", sizeConfetti);
 const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
-// Each burst's emoji, mixed in with the paper at rate.
-const SNOW = { rate: .15, size: 40, set: ["❄️"] };
-const STARS = { rate: .15, size: 40, set: ["⭐", "🌟", "✨"] };
-const FEAST = { rate: .4, size: 58, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
+// Each burst's emoji, mixed in with the paper at rate; kick is the pets' jolt (height goes with its square).
+const SNOW = { rate: .15, size: 40, kick: 4, set: ["❄️"] };
+const STARS = { rate: .15, size: 40, kick: 6, set: ["⭐", "🌟", "✨"] };
+const FEAST = { rate: .4, size: 58, kick: 8, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
 const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
 const SPRITES = Object.fromEntries(SHAPES.map(e => {
@@ -549,7 +549,7 @@ const SPRITES = Object.fromEntries(SHAPES.map(e => {
   return [e, c];
 }));
 function burst(x, y, n, kind) {
-  petKick(4.5);
+  petKick(kind.kick);
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
     bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
