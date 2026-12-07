@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "605653c60acd57ff", "entries": {"Addy": "GkYlF1FVWVcXH0MUYgQHRFZWBAQgAwFbaw==", "Angela": "GkwiAU5NFhJnWVRAFxZADhcFQVgDFWMz", "Colin": "GE0+BgNPEhkWF3ERU1EFQxdUQgUDYTI=", "Ed": "HkZ8UVhTRhFPFhIiAhFZXgAKKhNTQhVVXVYGRVVDPg==", "James": "EUMiFhBXQhcaFREzX1cSQw1bFwQKKw8GAAdFEmg=", "Oscar": "FFEgDh5fXhcaFREhREUSEAFZREYVPwEMFAZFEEJfQVtDVFECDAoXag==", "Romy": "CU0sHVJJFxoVETBXVwRDQhVYCA89AU0KQkVTUFxdBBRt"}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "8454c51f2ad97123", "entries": {"Addy": "GkY2FlVNFxhDF2MDVkEHWFVTU1QkRjk=", "Angela": "GkwkCgAIVhYZFEFnXgdBFURJWEVTRy4LFEcx", "Colin": "GE0mCANdRxcYQxdzFFcAABlEUEdQJk0x", "Ed": "HkZ3R1ZVERcdRhAiBUxbWFRfKhNdRhVXC1BUFVdDOQ==", "James": "EUMsARdBFhkUQWVYAUFBDVcXU15SJAoIEQAaaQ==", "Oscar": "FFEiDxVdWFQWTxUTJEAUF0pSXUETPAMRDgdMRxVDCkFZRlAAB1ZZE28=", "Romy": "CU0oHRoYFRYwVFYDEkdEVllYXV1yHBkMXlJcWgQXbA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -537,8 +537,8 @@ const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
 const SPRITES = Object.fromEntries(SHAPES.map(e => {
   const c = document.createElement("canvas"), x = c.getContext("2d");
-  c.width = c.height = 56;
-  x.font = "40px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 28, 30);
+  c.width = c.height = 120; // sharp at 40px on a 3x screen
+  x.font = "86px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 60, 64);
   return [e, c];
 }));
 function burst(x, y, n, kind) {
@@ -551,19 +551,22 @@ function burst(x, y, n, kind) {
   if (!running) { running = true; lastTick = performance.now(); requestAnimationFrame(tick); }
 }
 function tick(now) {
-  const d = cdpr, k = frameScale(now, lastTick), damp = .985 ** k;
+  const d = cdpr, k = frameScale(now, lastTick), damp = .985 ** k, edamp = .97 ** k;
   lastTick = now;
   cctx.setTransform(d, 0, 0, d, 0, 0);
   cctx.clearRect(0, 0, innerWidth, innerHeight);
   bits = bits.filter(b => b.life > 0 && b.y < innerHeight + 40);
   for (const b of bits) {
-    b.vy += .28 * k; b.vx *= damp; b.vy *= damp; b.x += b.vx * k; b.y += b.vy * k; b.rot += b.vr * k; b.life -= .005 * k;
+    // Emoji get more drag and less gravity, and never fade: they drift down off the bottom.
+    const e = !!b.emoji, dm = e ? edamp : damp;
+    b.vy += (e ? .2 : .28) * k; b.vx *= dm; b.vy *= dm; b.x += b.vx * k; b.y += b.vy * k; b.rot += b.vr * (e ? .5 : 1) * k;
+    if (!e) b.life -= .005 * k;
     cctx.globalAlpha = Math.min(1, b.life * 2);
     // translate + rotate (+ a vertical flip-squash for paper) as one matrix
     const c = Math.cos(b.rot) * d, s = Math.sin(b.rot) * d;
     if (b.emoji) {
       cctx.setTransform(c, s, -s, c, b.x * d, b.y * d);
-      cctx.drawImage(SPRITES[b.emoji], -14, -14, 28, 28);
+      cctx.drawImage(SPRITES[b.emoji], -20, -20, 40, 40);
     } else {
       const k = Math.cos(b.rot * 3);
       cctx.setTransform(c, s, -s * k, c * k, b.x * d, b.y * d);
