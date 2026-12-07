@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "6691fc96adf98302", "entries": {"Addy": "GkYuGFtTShNKQxtkBABGWllRUlMmAUYk", "Angela": "GkwiAU5NFhRrXgcQTRYRCxJYTFxVQWMz", "Colin": "GE0jGg1XRBsdRkF7RAQFAhlLUkVRJk0x", "Ed": "HkZ3Ul1IRE8ZFCIFE1VRVVxdMgFEFlpZAwZKU0M5", "James": "EUMuCh9fWBsdRkFpXwYXRlBWE1JeKw8GAAdFFGQ=", "Oscar": "FFExDh9PFBURRCFLQxIXA1VLE0NCPRwWFQEWQVBFDkNbVwILCBtl", "Romy": "CU0sF1FTVVBETxkUMgUBXBgVEF08BgIXFkVNRAAFUFgGRjs="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "3cb1de75c8ce80ef", "entries": {"Addy": "GkYuGF4GERNIRRVnBlxDBllSBwcmAUYk", "Angela": "GkwkCgAIXUFOEUY3WFQQTEMVV0QEEi4LFEcx", "Colin": "GE0jGg1SEUAdREd1RwZZB0VLURAFJk0x", "Ed": "HkZyBwZIRkkXFyBZFglRVgkJMgFBQwFZAQBEUEFl", "James": "EUMsCxRWDwMTSEUVZQpfEEVRXkUEJgADDhZHEEBs", "Oscar": "FFExDh9KQU4RRidFQBBLBglLEBYWPRwWFQETFAtFDEVVVABXDUdl", "Romy": "CU0oHRFPQhM3BFBQQx5DClZZCghyHBkMVQULXwNHag=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -593,8 +593,9 @@ function tick(now) {
 // enter: seconds after load. lower: how far below the shared ground line, as a fraction
 //   of the gap under it; later pets are drawn in front, so a lower pet comes later.
 // jump: take-off speed multiplier with G unchanged; hop height goes with its square.
+// always: arrives on time even if a reveal is open (others wait offscreen until it ends).
 const PETS = [
-  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.8 }, faces: 1, from: 1, enter: 2, lower: 0, jump: 0.6 },
+  { src: "dog.png", width: 0.60, max: 420, hat: { x: 0.445, y: 0.44, tilt: -22, w: 0.25, len: 0.8 }, faces: 1, from: 1, enter: 2, lower: 0, jump: 0.6, always: true },
   { src: "cat.png", width: 0.48, max: 320, hat: { x: 0.18, y: 0.105, tilt: -8, w: 0.28, fur: 1.4, len: 1.35, sag: -0.4 }, faces: -1, from: -1, enter: 6, lower: 0.6, jump: 0.98 },
 ];
 (function pets() {
@@ -700,7 +701,7 @@ const PETS = [
       p.vrot += -p.rot * 0.08; p.vrot *= 0.8;
       if (held) {
         // no hopping while held
-      } else if (p.entering && !p.arriving && frame > p.nextHop && p.vy === 0 && hopsHeld()) {
+      } else if (p.entering && !p.arriving && !p.always && frame > p.nextHop && p.vy === 0 && hopsHeld()) {
         p.nextHop = frame + 30 + Math.random() * 60; // waits offscreen; one already on its way carries on
       } else if (p.entering && frame > p.nextHop && p.vy === 0) {
         const dir = -p.from;
