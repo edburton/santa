@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "9d14f71955a7dc45", "entries": {"Addy": "GkY2FlQdExhGFWNcURUCVgYBVVIkRjk=", "Angela": "GkwiAU5NGUZjWwdERRlFWhVWEAxRRmMz", "Colin": "GE0tDQpARh0URHVDXFRRQUQFFldQYTI=", "Ed": "HkZzBVxRFRUdGRd2AEIIClJZKhNcFhFXDlJUSlAXPA==", "James": "EUMuCh9QChMYRhVhUFJGQV4KQ1ZZKw8GAAdKRmw=", "Oscar": "FFEiDxVcCFAWShcTe0dAEkQBD0cVPAMRDgdNFxFDD0NZGVdUAlgKQWk=", "Romy": "CU0iCloFQxZKFxNqVFIEF0JDW1s7AANZShBEUgBeX14XaA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b8ec3886548591f5", "entries": {"Addy": "GkYnFg5RC0EfGBpkUFAYVlhTBFQmAUYk", "Angela": "Gkw1CgEYQBRFQWFXWUVBFEhaTVASWiQdRTg=", "Colin": "GE0jGg0DSkdPExp6RFBVXBVKUBNWJk0x", "Ed": "HkYjXAEaERQYFHZVTVlQVwpaMgEQGAYLVl1LUxdp", "James": "EUMsCxQHVARBHxgaZlxTSxVQX0ZXJgADDhYWS0c+", "Oscar": "FFEpAB8HS0dPExp6REBHS1BVQkZGPwEMFAYRGBIKR1AYVFRXV1sbbA==", "Romy": "CU0oHUAURUFgWV9TFRIYWldYCVtyHBkMBF4MDVQaZQ=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -692,8 +692,11 @@ const PETS = [
       p.vrot += -p.rot * 0.08; p.vrot *= 0.8;
       if (held) {
         // no hopping while held
+      } else if (p.entering && !p.arriving && frame > p.nextHop && p.vy === 0 && hopsHeld()) {
+        p.nextHop = frame + 30 + Math.random() * 60; // waits offscreen; one already on its way carries on
       } else if (p.entering && frame > p.nextHop && p.vy === 0) {
         const dir = -p.from;
+        p.arriving = true;
         p.vy = -(9 + Math.random() * 2) * HOP * p.jump; p.vx = dir * (5 + Math.random()) * HOP;
         p.face = dir * p.faces; p.vrot = dir * 0.04;
         p.nextHop = frame + 6;
