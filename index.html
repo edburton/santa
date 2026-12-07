@@ -278,7 +278,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "dc3cbd36c2888a27", "entries": {"Addy": "GkY2FgkaEU9CRmFTBxJbWVoDU1AkRjk=", "Angela": "GkwtBAEEF0EfQ0A2XFcQRhhIVxVTQy4LFEcx", "Colin": "GE0pDUxIQxEhEAFSUkNBWU1bBBBq", "Ed": "HkYlDVQGDgURGkMQe1lNDVtRKQsTBkFDAQxWUxBXGmU=", "James": "EUMsARcdQR9DQDRaURASUVYYA15WJAoIEQBGPg==", "Oscar": "FFEgDh4NDRFPQkZxRBZBS11UEhJEPwEMFAYXQ0QKFgwTVAJRV1YaPA==", "Romy": "CU0iCgcCQUFORBFlAlVdGB5BXVk7AANZFxdGBQQNXVFBbw=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "0c65b34b25f15fb8", "entries": {"Addy": "GkYlF1cGWlRAHxRAcVQUQ1oSERoc", "Angela": "Gkw1CgEYEk8WFyZWRxFXRxITaA==", "Colin": "GE0pDUwcQxRsDUZGQkFYD11QRD8=", "Ed": "HkZ/EFVUEBEYQhBxFFhbDREaGA==", "James": "EUMsARdJQRoVQHRGB1dbFREdEQtMIkEeFQFfFkJGSxFp", "Oscar": "FFEpAB9VEBQZQhF3A0dZD1dZCRVdPVE+", "Romy": "CU0uFlwKWBdOExYwV1FGUlQEAFk1Ck8k"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -287,7 +287,8 @@ const COLOURS = [
 const DISH_EMOJI = [["potato", "🥔"], ["carrot", "🥕"], ["sprout", "🥬"], ["parsnip", "🥕"],
   ["cabbage", "🥬"], ["salad", "🥗"], ["bread", "🥖"], ["stuffing", "🥖"], ["cheese", "🧀"], ["pig", "🥓"],
   ["sauce", "🫙"], ["gravy", "🫗"], ["pudding", "🍮"], ["cauliflower", "🥦"], ["broccoli", "🥦"], ["bean", "🫘"],
-  ["mushroom", "🍄"], ["onion", "🧅"], ["corn", "🌽"], ["pie", "🥧"], ["roast", "🥘"]];
+  ["mushroom", "🍄"], ["onion", "🧅"], ["corn", "🌽"], ["pie", "🥧"], ["roast", "🥘"],
+  ["drink", "🥂"], ["smile", "😁"], ["dessert", "🍮"], ["green", "🥬"]];
 
 function decode(name) {
   const key = new TextEncoder().encode(name + DATA.salt);
