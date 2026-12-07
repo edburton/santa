@@ -222,6 +222,10 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .dish .lead { margin-top: 0; }
 .dish .what { font-size: 24px; font-weight: 900; color: var(--green); }
 .dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+/* scale, not transform: the plate's bob animates transform */
+.dish .plate, .dish .what { opacity: 0; scale: .3; transition: opacity .3s, scale .5s cubic-bezier(.3, 1.8, .5, 1); }
+.dish .what { transition-delay: .15s; }
+.dish.served .plate, .dish.served .what { opacity: 1; scale: 1; }
 .card .btn { margin-top: 18px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .card .btn.in { opacity: 1; pointer-events: auto; }
 </style>
@@ -273,7 +277,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "82d29d7cf715c16a", "entries": {"Addy": "GkYuGFVXFxAVRBUxA1MRVgJTVAAmAUYk", "Angela": "GkwoFg8AShBIEhs2WAIVQxFFDEVXFS4LFEcx", "Colin": "GE0tDQpBEEgSGyZFBgdTEUYCRFUEYTI=", "Ed": "HkZqXQlLG0gXQSVWRFkKV1oOMgFKEgdaXAFEBkRq", "James": "EUMoAVEUEkZiUANEQw9ZEVcPUFgKLxUeRy4=", "Oscar": "FFEgDh5RXEYeGUZ1ERNEQlAPQhYSPwEMFAZLEhNbTQwXAQdUXltBbA==", "Romy": "CU0sF19XCFMbSBdBNVZWUEMXFg48BgIXGEEQR18CXg0BFWw="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "3a93f2bc7521d765", "entries": {"Addy": "GkYhHRFNGRE0VwZDVFRQUwVQUxcc", "Angela": "GkwtBAEEQEMVE0RgDQJEQRJBC0NXQS4LFEcx", "Colin": "GE0jGg1SExsfRhAgEVJUVhEXVkNWJk0x", "Ed": "HkZhDlRKRB5CQXRUR10NUVpaMgFBQVpbA1cRBhVo", "James": "EUMsARdKQxUTRGILBEQVW19EVVpUJAoIEQARPA==", "Oscar": "FFEiDxVWDVgRShJAIUVAQUIBW0UVPAMRDgdHEhlED0YKQ1VUUV4KFWs=", "Romy": "CU0uFl8IVxFKEkAwVlJXEUIXWVs7AANZQBVMVQBbDAQVaA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -433,7 +437,7 @@ $("yes").onclick = () => {
   $("what").textContent = dish;
   const lower = dish.toLowerCase();
   $("plate").textContent = (DISH_EMOJI.find(([k]) => lower.includes(k)) || [0, "🍽️"])[1];
-  dishEl.classList.remove("in"); done.classList.remove("in");
+  dishEl.classList.remove("in", "served"); done.classList.remove("in");
 
   stage.className = "stage show";
   // Lift the tapped present out of the grid and hide the original.
@@ -448,11 +452,19 @@ $("yes").onclick = () => {
     burst(rect.left, rect.top - 120, 220);
   });
   const letters = who.querySelectorAll("span");
-  letters.forEach((s, i) => later(3300 + i * 110, () => s.classList.add("in")));
-  const after = 3300 + letters.length * 110 + 400;
+  // Each lead line gets a beat on its own before its answer appears.
+  const nameAt = 4800;
+  letters.forEach((s, i) => later(nameAt + i * 110, () => s.classList.add("in")));
+  const after = nameAt + letters.length * 110 + 400;
   later(after, () => burst(innerWidth / 2, innerHeight * 0.35, 140));
   later(after + 700, () => dishEl.classList.add("in"));
-  later(after + 1600, () => done.classList.add("in"));
+  const servedAt = after + 2300;
+  later(servedAt, () => {
+    dishEl.classList.add("served");
+    const r = $("plate").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top, 70);
+  });
+  later(servedAt + 1200, () => done.classList.add("in"));
 };
 
 // Snow and confetti scale each frame's movement by its length (in 60 Hz frames), so a
