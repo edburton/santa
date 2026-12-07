@@ -49,12 +49,14 @@ h1 {
    the shadows stay on h1, painted once. The text must match data-text on the h1. */
 h1::after {
   content: attr(data-text); position: absolute; inset: 0; text-shadow: none; will-change: transform;
-  background: linear-gradient(100deg, #fff6c9 0%, var(--gold) 30%, #fff 45%, var(--gold) 60%, #e6a700 100%);
-  background-size: 250% 100%;
+  /* Seamless: the tile starts and ends on the same colour, and each loop moves it exactly
+     one tile (with size 200%, position 200% shifts it by one tile width). */
+  background: linear-gradient(100deg, #e6a700 0%, var(--gold) 25%, #fff6c9 50%, var(--gold) 75%, #e6a700 100%);
+  background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text;
   animation: shimmer 5s linear infinite;
 }
-@keyframes shimmer { to { background-position: -250% 0; } }
+@keyframes shimmer { to { background-position: 200% 0; } }
 .prompt { margin: min(22px, 2vh) auto 0; font-size: clamp(13px, min(4.5vw, 2.6vh), 22px); font-weight: 800; max-width: 30em; }
 
 /* ---------- presents grid ---------- */
@@ -276,7 +278,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "37e2b2307ae6053e", "entries": {"Addy": "GkYlF1RSCVNAHhMSZQQBFlNUUQcgAwFbbg==", "Angela": "Gkw1CgEYERtFEDBdUkNDQRVZRFRHCiQdRTg=", "Colin": "GE0mCANWREceQhBxQlIAARZDVEYGJk0x", "Ed": "HkZ8RAZTEBAfEBUiBENcXFUJKhNWRUVRCldWQ1JDOA==", "James": "EUMsARdKFUkSQGJaV0RBDFgQV18EJAoIEQARag==", "Oscar": "FFEgDh5aWUceQhBxQkISFlNcRhMWPwEMFAZAFxJbFloTUlYCClgSaA==", "Romy": "CU0oHREbRRAxU1RVF0dFWV5cXAtyHBkMVVEMXAUQbg=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "dc3cbd36c2888a27", "entries": {"Addy": "GkY2FgkaEU9CRmFTBxJbWVoDU1AkRjk=", "Angela": "GkwtBAEEF0EfQ0A2XFcQRhhIVxVTQy4LFEcx", "Colin": "GE0pDUxIQxEhEAFSUkNBWU1bBBBq", "Ed": "HkYlDVQGDgURGkMQe1lNDVtRKQsTBkFDAQxWUxBXGmU=", "James": "EUMsARcdQR9DQDRaURASUVYYA15WJAoIEQBGPg==", "Oscar": "FFEgDh4NDRFPQkZxRBZBS11UEhJEPwEMFAYXQ0QKFgwTVAJRV1YaPA==", "Romy": "CU0iCgcCQUFORBFlAlVdGB5BXVk7AANZFxdGBQQNXVFBbw=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
