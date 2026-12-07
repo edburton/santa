@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b8ec3886548591f5", "entries": {"Addy": "GkYnFg5RC0EfGBpkUFAYVlhTBFQmAUYk", "Angela": "Gkw1CgEYQBRFQWFXWUVBFEhaTVASWiQdRTg=", "Colin": "GE0jGg0DSkdPExp6RFBVXBVKUBNWJk0x", "Ed": "HkYjXAEaERQYFHZVTVlQVwpaMgEQGAYLVl1LUxdp", "James": "EUMsCxQHVARBHxgaZlxTSxVQX0ZXJgADDhYWS0c+", "Oscar": "FFEpAB8HS0dPExp6REBHS1BVQkZGPwEMFAYRGBIKR1AYVFRXV1sbbA==", "Romy": "CU0oHUAURUFgWV9TFRIYWldYCVtyHBkMBF4MDVQaZQ=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "ea68426fba2671b3", "entries": {"Addy": "GkYhHUdNFhpmV1JGAQBQVFZWBxEc", "Angela": "GkwtBAEEFkMaGBZgWQcRFRJGWEUDRy4LFEcx", "Colin": "GE0jGg0EExQUFBB0FAcAVhZEUBdQJk0x", "Ed": "HkY3DltBFh4WRCEAR1peVw5cMgEXQVVQUVdFA0A8", "James": "EUMsARccQxoYFmJfARFBW1gXUw5SJAoIEQBHPA==", "Oscar": "FFEiDxUADVcaGBIUJBAUQUVSXRETPAMRDgcREhZPXUZeRgAAUVlZEz8=", "Romy": "CU0uFgkIWBoYEhQ1AwZXFhERDV07AANZFhVDXlJbWAFAPA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -366,6 +366,7 @@ const timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 // Pets don't start new hops during a reveal: 1 = until the feast burst, 2 = until its emoji have left.
 let petsHold = 0;
+let petKick = () => {}; // set by the pets code: nudges onscreen pets upward with each confetti burst
 const hopsHeld = () => { if (petsHold === 2 && !bits.some(b => b.emoji)) petsHold = 0; return petsHold > 0; };
 
 function ask(name, el) {
@@ -548,6 +549,7 @@ const SPRITES = Object.fromEntries(SHAPES.map(e => {
   return [e, c];
 }));
 function burst(x, y, n, kind) {
+  petKick(4.5);
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
     bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
@@ -614,6 +616,12 @@ const PETS = [
     return { ...p, img, x: null, y: 0, vx: 0, vy: 0, rot: 0, vrot: 0,
       flip: -p.from * p.faces, face: -p.from * p.faces, sq: 0, entering: true, nextHop: p.enter * 60, chain: null };
   });
+  petKick = k => {
+    for (const p of pets) {
+      if (p.x === null || p.x < -50 || p.x > w + 50 || (grab && grab.p === p)) continue;
+      p.vy = Math.min(p.vy, 0) - k * HOP; p.vrot += (Math.random() - 0.5) * 0.06;
+    }
+  };
   const size = p => {
     const ratio = p.img.naturalHeight / p.img.naturalWidth || 1;
     const dw = Math.min(p.max, w * p.width, h * 0.26 / ratio);
