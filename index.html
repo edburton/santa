@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "f91a7a2244cbd6cc", "entries": {"Addy": "GkY2FgtAE00XQ2BXUBQAAwZUAgQkRjk=", "Angela": "GkwoFg8AFBsdQRUzXVNHQEMSC0ICFy4LFEcx", "Colin": "GE0tDQofGx1BFSNAV1VQQxEFQwAGYTI=", "Ed": "HkYsWFwEREMeEhZ3AhcIXwUPKhMDSxECXwRXQVEWPg==", "James": "EUMsCxQDVVBDG0EQYl1TEEINWEMBJgADDhYSShM8", "Oscar": "FFEgDh4PVxNNF0NwQEFHEAcIRUMQPwEMFAYVGUYIQwkSUFVXDAxGaw==", "Romy": "CU0oHUQVEUNkAFVXFBJDDQpfDA1yHBkMAF9YD1BDbw=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "d0a39fb1edb50cca", "entries": {"Addy": "GkYuGAlVEhEVRkBjAABCVlEBAQAmAUYk", "Angela": "GkwiAU5NRBIzXFgVFhEVCxZURAwGEmMz", "Colin": "GE0+BgMdEk0TGyQQVAQAQkZRFgAEYTI=", "Ed": "HkYnXw1aV0ROEUcnA0BcCgUNKhMBQkFQUQMHQgBGPw==", "James": "EUMiFhAFQkMfGUQyWAIXQlxeQwENKw8GAAcXEjw=", "Oscar": "FFEiDxUBXAARFUZAcxcREUZVDxBBPAMRDgcQQ0FEUBIKEQcFAVpeQT4=", "Romy": "CU0sHQBJQx8ZRDFQAgFCExAMDQg9AU0KEEUHVVAIBRM4"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -537,8 +537,8 @@ function sizeConfetti() {
 sizeConfetti(); addEventListener("resize", sizeConfetti);
 const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
 // Each burst's emoji, mixed in with the paper at rate; kick is the pets' jolt (height goes with its square).
-const SNOW = { rate: .15, size: 40, kick: 3, set: ["❄️"] };
-const STARS = { rate: .15, size: 40, kick: 4.5, set: ["⭐", "🌟", "✨"] };
+const SNOW = { rate: .15, size: 28, kick: 3, set: ["❄️"] };
+const STARS = { rate: .15, size: 42, kick: 4.5, set: ["⭐", "🌟", "✨"] };
 const FEAST = { rate: .4, size: 58, kick: 6, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
 const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
