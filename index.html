@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "b8e907214bd67a99", "entries": {"Addy": "GkYhHUAURRtiUlYRVwMGVFYGXBsc", "Angela": "Gkw1CgEYQBRFG2JYU0JAQhRZQwBNViQdRTg=", "Colin": "GE0tDQobGkkZEnVAVFUGREVWFFpcYTI=", "Ed": "HkYjVgJcXFYQHRRAJ1dCDVBfKQsVXRcZU19XVEcHRms=", "James": "EUMuCh8LVkcVEBViWFMRRF9ZQVtVKw8GAAcRGjg=", "Oscar": "FFEpAB8HS0cVEBVwQ0ERF1NbEhlKPwEMFAYRGBJQRF8SU1UBC1gVPA==", "Romy": "CU0iCgFZFxscFxBiVQUBFhFBVlc7AANZEUwQX1ZeXFYWPw=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "605653c60acd57ff", "entries": {"Addy": "GkYlF1FVWVcXH0MUYgQHRFZWBAQgAwFbaw==", "Angela": "GkwiAU5NFhJnWVRAFxZADhcFQVgDFWMz", "Colin": "GE0+BgNPEhkWF3ERU1EFQxdUQgUDYTI=", "Ed": "HkZ8UVhTRhFPFhIiAhFZXgAKKhNTQhVVXVYGRVVDPg==", "James": "EUMiFhBXQhcaFREzX1cSQw1bFwQKKw8GAAdFEmg=", "Oscar": "FFEgDh5fXhcaFREhREUSEAFZREYVPwEMFAZFEEJfQVtDVFECDAoXag==", "Romy": "CU0sHVJJFxoVETBXVwRDQhVYCA89AU0KQkVTUFxdBBRt"}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -447,14 +447,14 @@ $("yes").onclick = () => {
     stage.classList.remove("shaking");
     stage.classList.add("opened");
     const rect = big.getBoundingClientRect();
-    burst(rect.left, rect.top - 120, 220);
+    burst(rect.left, rect.top - 120, 220, SNOW);
   });
   // Each lead line gets a beat on its own before its answer appears.
   const nameAt = 4800;
   later(nameAt, () => {
     who.classList.add("in");
     const r = who.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 140);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 140, STARS);
   });
   const after = nameAt + 700;
   later(after + 700, () => dishEl.classList.add("in"));
@@ -462,7 +462,7 @@ $("yes").onclick = () => {
   later(servedAt, () => {
     dishEl.classList.add("served");
     const r = $("plate").getBoundingClientRect();
-    burst(r.left + r.width / 2, r.bottom, 90);
+    burst(r.left + r.width / 2, r.bottom, 90, FEAST);
   });
   later(servedAt + 1200, () => done.classList.add("in"));
 };
@@ -529,7 +529,11 @@ function sizeConfetti() {
 }
 sizeConfetti(); addEventListener("resize", sizeConfetti);
 const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
-const SHAPES = ["⭐", "❄️", "✨"];
+// Each burst's emoji, mixed in with the paper at rate.
+const SNOW = { rate: .15, set: ["❄️"] };
+const STARS = { rate: .15, set: ["⭐", "🌟", "✨"] };
+const FEAST = { rate: .4, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
+const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
 const SPRITES = Object.fromEntries(SHAPES.map(e => {
   const c = document.createElement("canvas"), x = c.getContext("2d");
@@ -537,12 +541,12 @@ const SPRITES = Object.fromEntries(SHAPES.map(e => {
   x.font = "40px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 28, 30);
   return [e, c];
 }));
-function burst(x, y, n) {
+function burst(x, y, n, kind) {
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
     bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
       w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, c: CONF[i % CONF.length], life: 1,
-      emoji: Math.random() < .12 ? SHAPES[i % SHAPES.length] : null });
+      emoji: Math.random() < kind.rate ? kind.set[Math.random() * kind.set.length | 0] : null });
   }
   if (!running) { running = true; lastTick = performance.now(); requestAnimationFrame(tick); }
 }
