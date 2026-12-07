@@ -221,7 +221,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 .dish.in { opacity: 1; transform: none; }
 .dish .lead { margin-top: 0; }
 .dish .what { font-size: 24px; font-weight: 900; color: var(--green); }
-.dish .plate { font-size: 40px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+.dish .plate { font-size: 60px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
 /* scale, not transform: the plate's bob animates transform */
 .dish .plate, .dish .what { opacity: 0; scale: .1; transition: opacity .1s, scale .55s cubic-bezier(.2, 2.2, .4, 1); }
 .dish.served .plate, .dish.served .what { opacity: 1; scale: 1; }
@@ -276,7 +276,7 @@ main { position: relative; z-index: 5; flex: 1; min-height: 0; margin-bottom: va
 <script>
 // Built by build.py. Each entry is XORed with (name + SALT) so the draw isn't
 // legible in view-source; it is not security, just no accidental spoilers.
-const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "8454c51f2ad97123", "entries": {"Addy": "GkY2FlVNFxhDF2MDVkEHWFVTU1QkRjk=", "Angela": "GkwkCgAIVhYZFEFnXgdBFURJWEVTRy4LFEcx", "Colin": "GE0mCANdRxcYQxdzFFcAABlEUEdQJk0x", "Ed": "HkZ3R1ZVERcdRhAiBUxbWFRfKhNdRhVXC1BUFVdDOQ==", "James": "EUMsARdBFhkUQWVYAUFBDVcXU15SJAoIEQAaaQ==", "Oscar": "FFEiDxVdWFQWTxUTJEAUF0pSXUETPAMRDgdMRxVDCkFZRlAAB1ZZE28=", "Romy": "CU0oHRoYFRYwVFYDEkdEVllYXV1yHBkMXlJcWgQXbA=="}};
+const DATA = {"names": ["Addy", "Angela", "Colin", "Ed", "James", "Oscar", "Romy"], "salt": "fb109254baf47678", "entries": {"Addy": "GkYlFwEHXVEbHhUWMAQCFFRXVVogAwFbOw==", "Angela": "Gkw1CgEYRE4REmtdVEcWQRZbQ1dDVyQdRTg=", "Colin": "GE0pDUxKQhNyS1dUUEISB0FUUxVl", "Ed": "HkYpEVJRSxAZFEAiB0FbX1FUKhMDEBFTUVdQRwdDOw==", "James": "EUMsARcfQB0QG2JcUxFBD1oXVFtZJAoIEQBEPw==", "Oscar": "FFEpAB8DERMcGRB3RhcSFVFbRRdLPwEMFAYVQkZZTVoVVgMCCVoVaw==", "Romy": "CU0uFgoLXxIVEhdnAwYDFBEWWFY7AANZFRZEVl9bW1NAPA=="}};
 
 const COLOURS = [
   ["#e0122b", "#ffd34d"], ["#11904a", "#ff4d5e"], ["#2a62e8", "#ffffff"], ["#8b2be2", "#ffd34d"],
@@ -530,15 +530,15 @@ function sizeConfetti() {
 sizeConfetti(); addEventListener("resize", sizeConfetti);
 const CONF = ["#ff2a3d", "#ffd34d", "#2ee67a", "#4db8ff", "#ff6fae", "#ffffff", "#b06bff"];
 // Each burst's emoji, mixed in with the paper at rate.
-const SNOW = { rate: .15, set: ["❄️"] };
-const STARS = { rate: .15, set: ["⭐", "🌟", "✨"] };
-const FEAST = { rate: .4, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
+const SNOW = { rate: .15, size: 40, set: ["❄️"] };
+const STARS = { rate: .15, size: 40, set: ["⭐", "🌟", "✨"] };
+const FEAST = { rate: .4, size: 58, set: [..."🦃🍗🍖🥩🥓🌭🥔🥕🧅🧄🥦🥬🫛🌽🍄🌰🍞🧈🧀🥚🐟🦐🍤🫐🍒🍊🍎🍐🍇🍓🍯🥧🍮🍰🎂🍪🍫🍬🍭🍷🥂🍾🌿"].filter(e => e.trim()) };
 const SHAPES = [...new Set([...SNOW.set, ...STARS.set, ...FEAST.set])];
 // Colour emoji are slow to rasterise, so each is drawn once to a sprite.
 const SPRITES = Object.fromEntries(SHAPES.map(e => {
   const c = document.createElement("canvas"), x = c.getContext("2d");
-  c.width = c.height = 120; // sharp at 40px on a 3x screen
-  x.font = "86px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 60, 64);
+  c.width = c.height = 176; // sharp at the largest size on a 3x screen
+  x.font = "126px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 88, 94);
   return [e, c];
 }));
 function burst(x, y, n, kind) {
@@ -546,7 +546,7 @@ function burst(x, y, n, kind) {
     const ang = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 11;
     bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
       w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, c: CONF[i % CONF.length], life: 1,
-      emoji: Math.random() < kind.rate ? kind.set[Math.random() * kind.set.length | 0] : null });
+      emoji: Math.random() < kind.rate ? kind.set[Math.random() * kind.set.length | 0] : null, size: kind.size });
   }
   if (!running) { running = true; lastTick = performance.now(); requestAnimationFrame(tick); }
 }
@@ -566,7 +566,7 @@ function tick(now) {
     const c = Math.cos(b.rot) * d, s = Math.sin(b.rot) * d;
     if (b.emoji) {
       cctx.setTransform(c, s, -s, c, b.x * d, b.y * d);
-      cctx.drawImage(SPRITES[b.emoji], -20, -20, 40, 40);
+      cctx.drawImage(SPRITES[b.emoji], -b.size / 2, -b.size / 2, b.size, b.size);
     } else {
       const k = Math.cos(b.rot * 3);
       cctx.setTransform(c, s, -s * k, c * k, b.x * d, b.y * d);
