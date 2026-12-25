@@ -7,54 +7,62 @@
 <title>Whiteboard</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <style>
+/* Has to work in Safari 13.1: no flex gap (grid gap is fine), <dialog>, inset, ||= or replaceChildren. */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* or iPhones enlarge text on their side */
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body {
-  height: 100dvh; background: linear-gradient(180deg, #050b24, #0f1f4d 55%, #24346e) fixed;
+  height: 100vh; height: 100dvh; background: linear-gradient(180deg, #050b24, #0f1f4d 55%, #24346e) fixed;
   color: #f4f8ff; font: 700 15px system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
 }
 canvas { position: absolute; background: #fffaf0; touch-action: none; cursor: crosshair; }
 #status { position: absolute; z-index: 1; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #0f1f4dcc; pointer-events: none; }
 #status:empty { display: none; }
-#tools { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-#tools > div { display: flex; gap: 8px; }
-/* Wide screens: the buttons drop into the bars either side, so the board gets the full height. */
+#tools { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; justify-content: center; align-items: end; gap: 8px; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+#tools > div { display: grid; grid-auto-flow: column; gap: 8px; }
 #tools.corners { justify-content: space-between; pointer-events: none; }
-#tools.corners > div { flex-direction: column; align-items: stretch; }
-#tools.corners button { padding: 0 8px; pointer-events: auto; }
-#tools.corners #other { min-width: 0; }
-#tools.corners #new { min-width: 78px; width: min-content; padding: 0 5px; white-space: normal; font-size: 14px; line-height: 1.1; } /* 78px is all a notched iPhone's side bar has room for */
+#tools.corners > div { grid-auto-flow: row; }
+#tools.corners button { pointer-events: auto; }
 button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
-#other { min-width: 80px; }
+#scores { min-width: 80px; }
 #new { min-width: 98px; } /* fits both labels, so the row doesn't shift */
 button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
-dialog { border: 0; border-radius: 22px; padding: 16px; width: min(380px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 8px); background: #fffaf0; color: #2a1a10; text-align: center; }
-dialog::backdrop { background: #020410cc; }
+#overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; display: flex; overflow: auto; background: rgba(2, 4, 16, .8); }
+#card { margin: auto; overflow: auto; border: 0; border-radius: 22px; padding: 16px; width: min(380px, calc(100vw - 20px)); max-width: none; max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); background: #fffaf0; color: #2a1a10; text-align: center; }
 #title { font-size: 28px; text-wrap: balance; line-height: 1.15; overflow-wrap: break-word; }
 #note { margin-top: 4px; }
 #note:empty { display: none; }
-#who { width: 100%; height: 44px; margin-top: 12px; padding: 0 14px; border: 2px solid #0f1f4d; border-radius: 22px; background: #fff; color: inherit; font: 700 17px system-ui, sans-serif; } /* under 16px, iPhones zoom in on it */
-.row { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+#who { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='2'/></svg>"); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; width: 100%; height: 44px; margin-top: 12px; padding: 0 14px; border: 2px solid #0f1f4d; border-radius: 22px; background-color: #fff; color: inherit; font: 700 17px system-ui, sans-serif; } /* under 16px, iPhones zoom in on it */
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px; }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 16px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 th { font-size: 20px; padding: 0 4px 2px; }
 td { padding: 4px; border-top: 1px solid #2a1a1026; }
 th, td { text-align: center; }
 td:first-child { text-align: left; }
 td:last-child { text-align: right; }
-dialog [hidden] { display: none; }
+[hidden] { display: none !important; }
 button:disabled { opacity: .35; }
-dialog button { flex: 1; padding: 0 4px; white-space: nowrap; background: #0f1f4d; color: #fff; }
+#card button { min-width: 0; padding: 0 4px; white-space: nowrap; background: #0f1f4d; color: #fff; }
 /* Small screens. These must stay last, to win over the rules above. */
-@media (max-width: 370px) {
-  #tools, #tools > div { gap: 6px; }
-  #tools button { padding: 0 8px; font-size: 14px; }
-  #tools #other { min-width: 64px; }
+@media (max-width: 460px) {
+  #tools, #tools > div { gap: 5px; }
+  #tools button { padding: 0 9px; }
+  #tools #scores { min-width: 0; }
+  #tools #new { min-width: 86px; }
+}
+@media (max-width: 385px) {
+  #tools { padding-left: 4px; padding-right: 4px; }
+  #tools button { padding: 0 7px; font-size: 14px; }
   #tools #new { min-width: 78px; }
 }
+@media (max-width: 345px) {
+  #tools, #tools > div { gap: 4px; }
+  #tools button { padding: 0 5px; font-size: 13px; }
+  #tools #new { min-width: 70px; }
+}
 @media (max-height: 430px) { /* a phone on its side: the whole score table has to fit */
-  dialog { padding: 10px 18px; }
-  dialog button, #who { height: 40px; }
+  #card { padding: 10px 18px; }
+  #card button, #who { height: 40px; }
   #title { font-size: 22px; }
   .row, #who { margin-top: 8px; }
   table { margin-top: 2px; font-size: 15px; }
@@ -62,8 +70,8 @@ dialog button { flex: 1; padding: 0 4px; white-space: nowrap; background: #0f1f4
   td { padding: 0 4px; }
 }
 @media (max-height: 300px) {
-  dialog { padding: 6px 16px; }
-  dialog button, #who { height: 34px; }
+  #card { padding: 6px 16px; }
+  #card button, #who { height: 34px; }
   #title { font-size: 18px; }
   .row, #who { margin-top: 5px; }
   table { font-size: 13px; line-height: 1.15; }
@@ -78,13 +86,14 @@ dialog button { flex: 1; padding: 0 4px; white-space: nowrap; background: #0f1f4
   <div id="draw">
     <button id="pen" aria-pressed="true">Pen</button>
     <button id="eraser" aria-pressed="false">Eraser</button>
+    <button id="clear">Clear</button>
   </div>
   <div id="more">
-    <button id="other">Scores</button>
+    <button id="scores">Scores</button>
     <button id="new">New Word</button>
   </div>
 </div>
-<dialog>
+<div id="overlay" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="title">
   <div id="title"></div>
   <div id="note" role="status"></div>
   <select id="who" data-on="choose" aria-label="Who's drawing?"><option value="" disabled>Who's drawing?</option></select>
@@ -97,21 +106,19 @@ dialog button { flex: 1; padding: 0 4px; white-space: nowrap; background: #0f1f4
   </div>
   <table data-on="scores"><thead><tr id="heads"><th></th></tr></thead><tbody id="rows"></tbody></table>
   <div class="row" data-on="scores"><button id="ok">OK</button><button id="reset">New game</button></div>
-</dialog>
+</div></div>
 <script>
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const RELAY = LOCAL ? 'http://localhost:8123' : 'https://edflix.edburton.net/santa-board';
-// The board is stored portrait, W x H. 5:3 sits between the shapes phone browsers leave
-// once their own bars and our buttons are taken off.
-const W = 600, H = 1000;
+const SIZE = 1000; // the board is SIZE x SIZE units; same constant in board.py
 const NAMES = ['Addy', 'Angela', 'Colin', 'Ed', 'James', 'Oscar', 'Romy'];
 const LEVELS = { easy: ['👶', 'Easy'], hard: ['🧑‍🎨', 'Hard'], wtf: ['🧠', 'WTF?'] }; // keys match words.txt
-const PEN = { c: '#1a1a1a', w: 8 };
-const ERASER = { c: '#fffaf0', w: 60 }; // paints the paper colour; must match the canvas background
+const PEN = { c: '#1a1a1a', w: 12 };
+const ERASER = { c: '#fffaf0', w: 80 }; // paints the paper colour; must match the canvas background
 
 const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
-const status = document.getElementById('status');
-let strokes = new Map(), outbox = [], cur = null, tool = PEN, source, wide = false;
+const statusLine = document.getElementById('status');
+let strokes = new Map(), outbox = [], cur = null, tool = PEN, source;
 
 /* ---------- drawing ---------- */
 function paint(s, from = 0) {
@@ -124,31 +131,25 @@ function paint(s, from = 0) {
   ctx.stroke();
 }
 function redraw() {
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, SIZE, SIZE);
   for (const s of strokes.values()) paint(s);
 }
-// A wide screen shows the board turned a quarter, so it fills either way up. Always the same
-// quarter, whichever way the phone was turned: everyone holding theirs wide must see the same
-// way up, and turning a phone must fix a sideways drawing.
+// Beside the board if the buttons fit there, so it gets the full height; otherwise below it.
 function resize() {
   const bar = document.getElementById('tools'), vw = document.body.clientWidth, vh = document.body.clientHeight;
-  const fit = (w, h, room) => Math.min(vw / w, room / h);
   bar.className = 'corners';
-  let room = vh, k = fit(H, W, room);
+  let room = vh, side = Math.min(vw, vh);
   const left = document.getElementById('draw').getBoundingClientRect().right;
   const right = vw - document.getElementById('more').getBoundingClientRect().left;
-  wide = (vw - H * k) / 2 >= Math.max(left, right) + 4;
-  if (!wide) {
+  if ((vw - side) / 2 < Math.max(left, right) + 4) {
     bar.className = '';
     room = vh - bar.offsetHeight;
-    wide = fit(H, W, room) > fit(W, H, room);
-    k = wide ? fit(H, W, room) : fit(W, H, room);
+    side = Math.min(vw, room);
   }
-  const w = (wide ? H : W) * k, h = (wide ? W : H) * k, d = devicePixelRatio;
-  Object.assign(canvas.style, { width: w + 'px', height: h + 'px', left: (vw - w) / 2 + 'px', top: (room - h) / 2 + 'px' });
-  canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
-  k *= d;
-  if (wide) ctx.setTransform(0, -k, k, 0, 0, W * k); else ctx.setTransform(k, 0, 0, k, 0, 0);
+  const px = Math.round(side * devicePixelRatio);
+  Object.assign(canvas.style, { width: side + 'px', height: side + 'px', left: (vw - side) / 2 + 'px', top: (room - side) / 2 + 'px' });
+  canvas.width = canvas.height = px;
+  ctx.setTransform(px / SIZE, 0, 0, px / SIZE, 0, 0);
   redraw();
 }
 new ResizeObserver(resize).observe(document.body);
@@ -166,23 +167,38 @@ function apply(op) {
     paint(s, op.o);
   }
 }
+// Clears here at once. Until our clear comes back from the relay, everything arriving is older
+// than it, so is ignored; otherwise the echo would wipe a stroke begun straight after.
+let clearing = 0; // when to stop waiting for the echo, in case a reconnect loses it
+function clearBoard() {
+  if (cur) { queueNewPoints(); cur = null; }
+  apply({ t: 'clear' });
+  outbox.push({ t: 'clear' });
+  clearing = Date.now() + 2000; awaiting++;
+}
+let awaiting = 0;
+function arrived(op) {
+  if (Date.now() > clearing) awaiting = 0;
+  if (!awaiting) apply(op);
+  else if (op.t === 'clear') awaiting--;
+}
 function connect() {
   source?.close();
   source = new EventSource(RELAY + '/events');
   source.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === 'init') {
-      status.textContent = ''; setRows(m.rows);
+      statusLine.textContent = ''; setRows(m.rows);
       const live = cur && strokes.get(cur.id);
       strokes = new Map(Object.entries(m.strokes));
       if (live) strokes.set(cur.id, live);
-      redraw();
+      redraw(); awaiting = 0;
       outbox.forEach(apply); // drawn while offline
     } else if (m.t === 'scores') scoresArrived(m.rows);
-    else apply(m);
+    else arrived(m);
   };
   source.onerror = () => {
-    status.textContent = 'Reconnecting…';
+    statusLine.textContent = 'Reconnecting…';
     if (source.readyState === EventSource.CLOSED) setTimeout(connect, 3000);
   };
 }
@@ -218,12 +234,8 @@ function queueNewPoints() {
 /* ---------- input ---------- */
 function add(e) {
   const r = canvas.getBoundingClientRect(), s = strokes.get(cur.id), from = s.p.length;
-  const evs = e.getCoalescedEvents?.() ?? [];
-  const units = (wide ? H : W) / r.width, tidy = n => Math.max(-H, Math.min(2 * H, Math.round(n * 10) / 10));
-  for (const v of evs.length ? evs : [e]) {
-    const x = (v.clientX - r.left) * units, y = (v.clientY - r.top) * units;
-    s.p.push(...(wide ? [tidy(W - y), tidy(x)] : [tidy(x), tidy(y)]));
-  }
+  const units = n => Math.max(-SIZE, Math.min(2 * SIZE, Math.round(n / r.width * SIZE * 10) / 10));
+  s.p.push(units(e.clientX - r.left), units(e.clientY - r.top));
   paint(s, from);
 }
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
@@ -248,10 +260,10 @@ pen.onclick = eraser.onclick = e => pick(e.currentTarget);
 
 /* ---------- turns ---------- */
 // The drawer's own device times the turn; the relay only hears the result. While a turn is
-// running, turn.start is set, New Word reads Guessed! and Scores reads Clear.
+// running, turn.start is set, and New Word reads Guessed!
 const LIMIT = 120; // seconds; an unguessed drawing counts as this
 const $ = id => document.getElementById(id);
-const dialog = document.querySelector('dialog'), who = $('who'), levels = $('levels'), next = $('new'), other = $('other');
+const overlay = $('overlay'), cardBox = $('card'), who = $('who'), levels = $('levels'), next = $('new');
 let turn = null, rows = [], card = '';
 
 for (const n of NAMES) who.add(new Option(n));
@@ -271,32 +283,32 @@ needName();
 function show(name, title, note = '') {
   card = name;
   $('title').textContent = title; $('note').textContent = note;
-  for (const el of dialog.querySelectorAll('[data-on]')) el.hidden = !el.dataset.on.split(' ').includes(name);
+  for (const el of cardBox.querySelectorAll('[data-on]')) el.hidden = !el.dataset.on.split(' ').includes(name);
   $('reset').hidden = !rows.length;
-  document.querySelector('table').hidden ||= !rows.length;
-  if (dialog.open) return;
-  if (cur) { queueNewPoints(); cur = null; } // the open dialog would swallow the pen-up
-  dialog.showModal();
-  dialog.scrollTop = 0; // focusing the button scrolls a tall card down
+  if (!rows.length) document.querySelector('table').hidden = true;
+  if (!overlay.hidden) return;
+  if (cur) { queueNewPoints(); cur = null; } // the open card would swallow the pen-up
+  overlay.hidden = false;
+  if (document.activeElement) document.activeElement.blur(); // or Space presses the button behind
 }
 function setRows(r) {
   rows = r;
   // Everyone is listed, so it's plain who still owes a turn at which level.
   const waiting = NAMES.filter(n => !rows.some(r => r[0] === n)).map(n => [n, null, 0, {}]);
-  $('rows').replaceChildren(...[...rows, ...waiting].map(([name, avg, , by]) => {
-    const tr = document.createElement('tr');
+  $('rows').textContent = '';
+  for (const [name, avg, , by] of [...rows, ...waiting]) {
+    const tr = $('rows').insertRow();
     for (const t of [name, ...Object.keys(LEVELS).map(l => by[l] ?? '–'), avg === null ? '' : avg.toFixed(1) + ' s']) tr.insertCell().textContent = t;
-    return tr;
-  }));
+  }
 }
 const showScores = () => show('scores', 'Quickest guessed', rows.length ? '' : 'No turns yet');
 function scoresArrived(r) {
   setRows(r);
-  if (!turn && (dialog.open ? card === 'scores' : r.length)) showScores(); // never interrupt someone mid-turn
+  if (!turn && (!overlay.hidden ? card === 'scores' : r.length)) showScores(); // never interrupt someone mid-turn
 }
-function label() { next.textContent = turn ? 'Guessed!' : 'New Word'; other.textContent = turn ? 'Clear' : 'Scores'; }
+function label() { next.textContent = turn ? 'Guessed!' : 'New Word'; }
 const elapsed = () => Math.min(LIMIT, (Date.now() - turn.start) / 1000);
-function draw() { turn.start = Date.now() - (turn.secs ?? 0) * 1000; label(); dialog.close(); }
+function draw() { turn.start = Date.now() - (turn.secs ?? 0) * 1000; label(); overlay.hidden = true; }
 function stop(name, note) {
   turn.secs = elapsed(); turn.start = null;
   show(name, turn.word, note ?? turn.secs.toFixed(1) + ' seconds');
@@ -315,18 +327,16 @@ async function once(job) {
   try { await job(); } catch { $('note').textContent = 'No connection, try again'; }
   busy = false;
 }
-other.onclick = () => {
-  if (!turn) showScores();
-  else if (confirm('Clear the board for everyone?')) outbox.push({ t: 'clear' });
-};
+$('scores').onclick = showScores;
+// Instant for whoever is drawing; anyone else might be wiping their picture by mistake.
+$('clear').onclick = () => { if (turn || confirm('Clear the board for everyone?')) clearBoard(); };
 next.onclick = () => turn ? stop('guessed') : show('choose', 'New word');
 levels.onclick = e => {
   const level = e.target.dataset.level;
   if (level) once(async () => {
     const name = who.value;
     turn = { id: newId(), name, level, word: await post('/word', level) };
-    // Cleared now, not on Draw it: our own clear comes back and would cut off a first stroke.
-    outbox.push({ t: 'clear' });
+    clearBoard();
     show('word', turn.word, name + ' is drawing');
   });
 };
@@ -337,17 +347,17 @@ $('save').onclick = () => once(async () => {
   turn = null; label();
   showScores();
 });
-$('ok').onclick = () => dialog.close();
+$('ok').onclick = () => overlay.hidden = true;
 $('reset').onclick = () => {
   if (confirm("Start a new game? This clears everyone's scores.")) once(async () => { setRows(await post('/new-game', null)); showScores(); });
 };
 // Tapping outside, or Escape, takes the harmless way out of each card.
 function dismiss() {
   if (busy || card === 'timeup') return;
-  if (card === 'word' || card === 'guessed') draw(); else dialog.close();
+  if (card === 'word' || card === 'guessed') draw(); else overlay.hidden = true;
 }
-dialog.onclick = e => { if (e.target === dialog) dismiss(); };
-dialog.oncancel = e => { e.preventDefault(); dismiss(); };
+overlay.onclick = e => { if (e.target === overlay) dismiss(); };
+document.onkeydown = e => { if (e.key === 'Escape' && !overlay.hidden) dismiss(); };
 </script>
 </body>
 </html>
