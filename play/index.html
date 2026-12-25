@@ -16,14 +16,20 @@ body {
 canvas { position: absolute; background: #fffaf0; touch-action: none; cursor: crosshair; }
 #status { position: absolute; z-index: 1; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #0f1f4dcc; pointer-events: none; }
 #status:empty { display: none; }
-#tools { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-#draw { display: flex; gap: 10px; }
+#tools { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+#tools > div { display: flex; gap: 8px; }
 /* Wide screens: the buttons drop into the bars either side, so the board gets the full height. */
 #tools.corners { justify-content: space-between; pointer-events: none; }
-#tools.corners #draw { flex-direction: column; }
+#tools.corners > div { flex-direction: column; align-items: stretch; }
 #tools.corners button { padding: 0 10px; pointer-events: auto; }
-button { height: 44px; border: 0; border-radius: 22px; padding: 0 24px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; }
+#tools.corners #new { width: min-content; line-height: 1.1; }
+button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; }
 button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
+dialog { border: 0; border-radius: 22px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: #fffaf0; color: #2a1a10; text-align: center; }
+dialog::backdrop { background: #020410cc; }
+#word { font-size: 34px; line-height: 1.15; margin: 0 0 20px; overflow-wrap: break-word; }
+#levels:not([hidden]) { display: flex; gap: 8px; }
+dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
 </style>
 </head>
 <body>
@@ -34,8 +40,20 @@ button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
     <button id="pen" aria-pressed="true">Pen</button>
     <button id="eraser" aria-pressed="false">Eraser</button>
   </div>
-  <button id="clear">Clear</button>
+  <div id="more">
+    <button id="clear">Clear</button>
+    <button id="new">New Word</button>
+  </div>
 </div>
+<dialog>
+  <div id="word" role="status"></div>
+  <div id="levels">
+    <button data-level="easy">Easy</button>
+    <button data-level="hard">Hard</button>
+    <button data-level="wtf">WTF?</button>
+  </div>
+  <button id="ok">Draw it</button>
+</dialog>
 <script>
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const RELAY = LOCAL ? 'http://localhost:8123' : 'https://edflix.edburton.net/santa-board';
@@ -71,7 +89,9 @@ function resize() {
   const fit = (w, h, room) => Math.min(vw / w, room / h);
   bar.className = 'corners';
   let room = vh, k = fit(H, W, room);
-  wide = (vw - H * k) / 2 >= document.getElementById('draw').getBoundingClientRect().right + 4;
+  const left = document.getElementById('draw').getBoundingClientRect().right;
+  const right = vw - document.getElementById('more').getBoundingClientRect().left;
+  wide = (vw - H * k) / 2 >= Math.max(left, right) + 4;
   if (!wide) {
     bar.className = '';
     room = vh - bar.offsetHeight;
@@ -178,6 +198,27 @@ const pen = document.getElementById('pen'), eraser = document.getElementById('er
 function pick(b) { tool = b === pen ? PEN : ERASER; pen.ariaPressed = String(b === pen); eraser.ariaPressed = String(b === eraser); }
 pen.onclick = eraser.onclick = e => pick(e.currentTarget);
 document.getElementById('clear').onclick = () => { if (confirm('Clear the board for everyone?')) outbox.push({ t: 'clear' }); };
+
+/* ---------- words ---------- */
+// The word is only ever sent to the player who asked. Reopening shows it again.
+const dialog = document.querySelector('dialog'), word = document.getElementById('word');
+const levels = document.getElementById('levels'), ok = document.getElementById('ok');
+let mine = '';
+function show(text, choosing) { word.textContent = text; levels.hidden = !choosing; ok.hidden = choosing; }
+document.getElementById('new').onclick = () => { show(mine || 'New word', true); dialog.showModal(); };
+ok.onclick = () => dialog.close();
+dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+levels.onclick = async e => {
+  const level = e.target.dataset.level;
+  if (!level || levels.inert) return;
+  levels.inert = true;
+  try {
+    const r = await fetch(RELAY + '/word', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(level) });
+    if (!r.ok) throw r.status;
+    show(mine = await r.json(), false);
+  } catch { show('No connection, try again', true); }
+  levels.inert = false;
+};
 </script>
 </body>
 </html>
