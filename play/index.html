@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <style>
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* or iPhones enlarge text on their side */
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body {
   height: 100dvh; background: linear-gradient(180deg, #050b24, #0f1f4d 55%, #24346e) fixed;
@@ -23,25 +24,51 @@ canvas { position: absolute; background: #fffaf0; touch-action: none; cursor: cr
 #tools.corners > div { flex-direction: column; align-items: stretch; }
 #tools.corners button { padding: 0 8px; pointer-events: auto; }
 #tools.corners #other { min-width: 0; }
-#tools.corners #new { min-width: 78px; width: min-content; padding: 0 5px; font-size: 14px; line-height: 1.1; } /* 78px is all a notched iPhone's side bar has room for */
-button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; }
+#tools.corners #new { min-width: 78px; width: min-content; padding: 0 5px; white-space: normal; font-size: 14px; line-height: 1.1; } /* 78px is all a notched iPhone's side bar has room for */
+button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
 #other { min-width: 80px; }
 #new { min-width: 98px; } /* fits both labels, so the row doesn't shift */
 button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
-dialog { border: 0; border-radius: 22px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: #fffaf0; color: #2a1a10; text-align: center; }
+dialog { border: 0; border-radius: 22px; padding: 16px; width: min(380px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 8px); background: #fffaf0; color: #2a1a10; text-align: center; }
 dialog::backdrop { background: #020410cc; }
-#title { font-size: 34px; line-height: 1.15; overflow-wrap: break-word; }
-#note { margin-top: 6px; }
+#title { font-size: 28px; text-wrap: balance; line-height: 1.15; overflow-wrap: break-word; }
+#note { margin-top: 4px; }
 #note:empty { display: none; }
-#who { width: 100%; height: 44px; margin-top: 18px; padding: 0 14px; border: 2px solid #0f1f4d; border-radius: 22px; background: #fff; color: inherit; font: 700 17px system-ui, sans-serif; } /* under 16px, iPhones zoom in on it */
-.row { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
-table { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
-td { padding: 5px 4px; border-top: 1px solid #2a1a1026; }
+#who { width: 100%; height: 44px; margin-top: 12px; padding: 0 14px; border: 2px solid #0f1f4d; border-radius: 22px; background: #fff; color: inherit; font: 700 17px system-ui, sans-serif; } /* under 16px, iPhones zoom in on it */
+.row { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 16px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+th { font-size: 20px; padding: 0 4px 2px; }
+td { padding: 4px; border-top: 1px solid #2a1a1026; }
+th, td { text-align: center; }
 td:first-child { text-align: left; }
-td:last-child { font-weight: 400; }
+td:last-child { text-align: right; }
 dialog [hidden] { display: none; }
 button:disabled { opacity: .35; }
-dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
+dialog button { flex: 1; padding: 0 4px; white-space: nowrap; background: #0f1f4d; color: #fff; }
+/* Small screens. These must stay last, to win over the rules above. */
+@media (max-width: 370px) {
+  #tools, #tools > div { gap: 6px; }
+  #tools button { padding: 0 8px; font-size: 14px; }
+  #tools #other { min-width: 64px; }
+  #tools #new { min-width: 78px; }
+}
+@media (max-height: 430px) { /* a phone on its side: the whole score table has to fit */
+  dialog { padding: 10px 18px; }
+  dialog button, #who { height: 40px; }
+  #title { font-size: 22px; }
+  .row, #who { margin-top: 8px; }
+  table { margin-top: 2px; font-size: 15px; }
+  th { font-size: 16px; padding-bottom: 0; }
+  td { padding: 0 4px; }
+}
+@media (max-height: 300px) {
+  dialog { padding: 6px 16px; }
+  dialog button, #who { height: 34px; }
+  #title { font-size: 18px; }
+  .row, #who { margin-top: 5px; }
+  table { font-size: 13px; line-height: 1.15; }
+  th { font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -62,16 +89,13 @@ dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
   <div id="note" role="status"></div>
   <select id="who" data-on="choose" aria-label="Who's drawing?"><option value="" disabled>Who's drawing?</option></select>
   <div id="levels" class="row" data-on="choose">
-    <button data-level="easy">Easy</button>
-    <button data-level="hard">Hard</button>
-    <button data-level="wtf">WTF?</button>
   </div>
   <div class="row" data-on="word"><button id="go">Draw it</button></div>
   <div class="row" data-on="guessed timeup">
     <button id="save">Save</button>
     <button id="keep" data-on="guessed">Keep drawing</button>
   </div>
-  <table data-on="scores"><tbody id="rows"></tbody></table>
+  <table data-on="scores"><thead><tr id="heads"><th></th></tr></thead><tbody id="rows"></tbody></table>
   <div class="row" data-on="scores"><button id="ok">OK</button><button id="reset">New game</button></div>
 </dialog>
 <script>
@@ -81,6 +105,7 @@ const RELAY = LOCAL ? 'http://localhost:8123' : 'https://edflix.edburton.net/san
 // once their own bars and our buttons are taken off.
 const W = 600, H = 1000;
 const NAMES = ['Addy', 'Angela', 'Colin', 'Ed', 'James', 'Oscar', 'Romy'];
+const LEVELS = { easy: ['👶', 'Easy'], hard: ['🧑‍🎨', 'Hard'], wtf: ['🧠', 'WTF?'] }; // keys match words.txt
 const PEN = { c: '#1a1a1a', w: 8 };
 const ERASER = { c: '#fffaf0', w: 60 }; // paints the paper colour; must match the canvas background
 
@@ -232,6 +257,12 @@ let turn = null, rows = [], card = '';
 for (const n of NAMES) who.add(new Option(n));
 try { who.value = localStorage.who ?? ''; } catch {}
 if (!who.value) who.value = '';
+for (const [key, [emoji, name]] of Object.entries(LEVELS)) {
+  const b = document.createElement('button'), th = document.createElement('th');
+  b.dataset.level = key; b.textContent = emoji + ' ' + name; levels.append(b);
+  th.textContent = emoji; th.ariaLabel = name; $('heads').append(th);
+}
+$('heads').append(document.createElement('th'));
 const needName = () => { for (const b of levels.children) b.disabled = !who.value; };
 who.onchange = () => { needName(); try { localStorage.who = who.value; } catch {} };
 needName();
@@ -242,15 +273,19 @@ function show(name, title, note = '') {
   $('title').textContent = title; $('note').textContent = note;
   for (const el of dialog.querySelectorAll('[data-on]')) el.hidden = !el.dataset.on.split(' ').includes(name);
   $('reset').hidden = !rows.length;
+  document.querySelector('table').hidden ||= !rows.length;
   if (dialog.open) return;
   if (cur) { queueNewPoints(); cur = null; } // the open dialog would swallow the pen-up
   dialog.showModal();
+  dialog.scrollTop = 0; // focusing the button scrolls a tall card down
 }
 function setRows(r) {
   rows = r;
-  $('rows').replaceChildren(...rows.map(([name, avg, n]) => {
+  // Everyone is listed, so it's plain who still owes a turn at which level.
+  const waiting = NAMES.filter(n => !rows.some(r => r[0] === n)).map(n => [n, null, 0, {}]);
+  $('rows').replaceChildren(...[...rows, ...waiting].map(([name, avg, , by]) => {
     const tr = document.createElement('tr');
-    for (const t of [name, avg.toFixed(1) + ' s', n + (n === 1 ? ' turn' : ' turns')]) tr.insertCell().textContent = t;
+    for (const t of [name, ...Object.keys(LEVELS).map(l => by[l] ?? '–'), avg === null ? '' : avg.toFixed(1) + ' s']) tr.insertCell().textContent = t;
     return tr;
   }));
 }
@@ -289,7 +324,7 @@ levels.onclick = e => {
   const level = e.target.dataset.level;
   if (level) once(async () => {
     const name = who.value;
-    turn = { id: newId(), name, word: await post('/word', level) };
+    turn = { id: newId(), name, level, word: await post('/word', level) };
     // Cleared now, not on Draw it: our own clear comes back and would cut off a first stroke.
     outbox.push({ t: 'clear' });
     show('word', turn.word, name + ' is drawing');
@@ -297,8 +332,8 @@ levels.onclick = e => {
 };
 $('go').onclick = $('keep').onclick = draw;
 $('save').onclick = () => once(async () => {
-  const { id, name, secs } = turn;
-  setRows(await post('/turn', { id, name, secs }));
+  const { id, name, level, secs } = turn;
+  setRows(await post('/turn', { id, name, level, secs }));
   turn = null; label();
   showScores();
 });
