@@ -21,14 +21,24 @@ canvas { position: absolute; background: #fffaf0; touch-action: none; cursor: cr
 /* Wide screens: the buttons drop into the bars either side, so the board gets the full height. */
 #tools.corners { justify-content: space-between; pointer-events: none; }
 #tools.corners > div { flex-direction: column; align-items: stretch; }
-#tools.corners button { padding: 0 10px; pointer-events: auto; }
-#tools.corners #new { width: min-content; line-height: 1.1; }
+#tools.corners button { padding: 0 8px; pointer-events: auto; }
+#tools.corners #new { min-width: 78px; width: min-content; padding: 0 5px; font-size: 14px; line-height: 1.1; } /* 78px is all a notched iPhone's side bar has room for */
 button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; }
+#new { min-width: 98px; } /* fits both labels, so the row doesn't shift */
 button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
 dialog { border: 0; border-radius: 22px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: #fffaf0; color: #2a1a10; text-align: center; }
 dialog::backdrop { background: #020410cc; }
-#word { font-size: 34px; line-height: 1.15; margin: 0 0 20px; overflow-wrap: break-word; }
-#levels:not([hidden]) { display: flex; gap: 8px; }
+#title { font-size: 34px; line-height: 1.15; overflow-wrap: break-word; }
+#note { margin-top: 6px; }
+#note:empty { display: none; }
+#who { width: 100%; height: 44px; margin-top: 18px; padding: 0 14px; border: 2px solid #0f1f4d; border-radius: 22px; background: #fff; color: inherit; font: 700 17px system-ui, sans-serif; } /* under 16px, iPhones zoom in on it */
+.row { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+table { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+td { padding: 5px 4px; border-top: 1px solid #2a1a1026; }
+td:first-child { text-align: left; }
+td:last-child { font-weight: 400; }
+dialog [hidden] { display: none; }
+button:disabled { opacity: .35; }
 dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
 </style>
 </head>
@@ -46,13 +56,21 @@ dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
   </div>
 </div>
 <dialog>
-  <div id="word" role="status"></div>
-  <div id="levels">
+  <div id="title"></div>
+  <div id="note" role="status"></div>
+  <select id="who" data-on="choose" aria-label="Who's drawing?"><option value="" disabled>Who's drawing?</option></select>
+  <div id="levels" class="row" data-on="choose">
     <button data-level="easy">Easy</button>
     <button data-level="hard">Hard</button>
     <button data-level="wtf">WTF?</button>
   </div>
-  <button id="ok">Draw it</button>
+  <div class="row" data-on="word"><button id="go">Draw it</button></div>
+  <div class="row" data-on="guessed timeup">
+    <button id="save">Save</button>
+    <button id="keep" data-on="guessed">Keep drawing</button>
+  </div>
+  <table data-on="choose scores"><tbody id="rows"></tbody></table>
+  <div class="row" data-on="scores"><button id="ok">OK</button></div>
 </dialog>
 <script>
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -60,6 +78,7 @@ const RELAY = LOCAL ? 'http://localhost:8123' : 'https://edflix.edburton.net/san
 // The board is stored portrait, W x H. 5:3 sits between the shapes phone browsers leave
 // once their own bars and our buttons are taken off.
 const W = 600, H = 1000;
+const NAMES = ['Addy', 'Angela', 'Colin', 'Ed', 'James', 'Oscar', 'Romy'];
 const PEN = { c: '#1a1a1a', w: 8 };
 const ERASER = { c: '#fffaf0', w: 60 }; // paints the paper colour; must match the canvas background
 
@@ -126,13 +145,14 @@ function connect() {
   source.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === 'init') {
-      status.textContent = '';
+      status.textContent = ''; setRows(m.rows);
       const live = cur && strokes.get(cur.id);
       strokes = new Map(Object.entries(m.strokes));
       if (live) strokes.set(cur.id, live);
       redraw();
       outbox.forEach(apply); // drawn while offline
-    } else apply(m);
+    } else if (m.t === 'scores') scoresArrived(m.rows);
+    else apply(m);
   };
   source.onerror = () => {
     status.textContent = 'Reconnecting…';
@@ -179,10 +199,11 @@ function add(e) {
   }
   paint(s, from);
 }
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
 canvas.addEventListener('pointerdown', e => {
   if (cur || e.button) return;
   canvas.setPointerCapture(e.pointerId);
-  const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  const id = newId();
   cur = { id, pointer: e.pointerId, sent: 0 };
   strokes.set(id, { ...tool, p: [] });
   add(e);
@@ -199,26 +220,89 @@ function pick(b) { tool = b === pen ? PEN : ERASER; pen.ariaPressed = String(b =
 pen.onclick = eraser.onclick = e => pick(e.currentTarget);
 document.getElementById('clear').onclick = () => { if (confirm('Clear the board for everyone?')) outbox.push({ t: 'clear' }); };
 
-/* ---------- words ---------- */
-// The word is only ever sent to the player who asked. Reopening shows it again.
-const dialog = document.querySelector('dialog'), word = document.getElementById('word');
-const levels = document.getElementById('levels'), ok = document.getElementById('ok');
-let mine = '';
-function show(text, choosing) { word.textContent = text; levels.hidden = !choosing; ok.hidden = choosing; }
-document.getElementById('new').onclick = () => { show(mine || 'New word', true); dialog.showModal(); };
-ok.onclick = () => dialog.close();
-dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-levels.onclick = async e => {
+/* ---------- turns ---------- */
+// The drawer's own device times the turn; the relay only hears the result. While a turn is
+// running, turn.start is set and the New Word button reads Guessed!
+const LIMIT = 120; // seconds; an unguessed drawing counts as this
+const $ = id => document.getElementById(id);
+const dialog = document.querySelector('dialog'), who = $('who'), levels = $('levels'), next = $('new');
+let turn = null, rows = [], card = '';
+
+for (const n of NAMES) who.add(new Option(n));
+try { who.value = localStorage.who ?? ''; } catch {}
+if (!who.value) who.value = '';
+const needName = () => { for (const b of levels.children) b.disabled = !who.value; };
+who.onchange = () => { needName(); try { localStorage.who = who.value; } catch {} };
+needName();
+
+// Cards: choose, word, guessed, timeup, scores. data-on lists the cards each part shows on.
+function show(name, title, note = '') {
+  card = name;
+  $('title').textContent = title; $('note').textContent = note;
+  for (const el of dialog.querySelectorAll('[data-on]')) el.hidden = !el.dataset.on.split(' ').includes(name);
+  if (dialog.open) return;
+  if (cur) { queueNewPoints(); cur = null; } // the open dialog would swallow the pen-up
+  dialog.showModal();
+}
+function setRows(r) {
+  rows = r;
+  $('rows').replaceChildren(...rows.map(([name, avg, n]) => {
+    const tr = document.createElement('tr');
+    for (const t of [name, avg.toFixed(1) + ' s', n + (n === 1 ? ' turn' : ' turns')]) tr.insertCell().textContent = t;
+    return tr;
+  }));
+}
+const showScores = () => show('scores', 'Quickest guessed');
+function scoresArrived(r) {
+  setRows(r);
+  if (!turn && !dialog.open) showScores(); // never interrupt someone mid-turn
+}
+const elapsed = () => Math.min(LIMIT, (Date.now() - turn.start) / 1000);
+function draw() { turn.start = Date.now() - (turn.secs ?? 0) * 1000; next.textContent = 'Guessed!'; dialog.close(); }
+function stop(name, note) {
+  turn.secs = elapsed(); turn.start = null;
+  show(name, turn.word, note ?? turn.secs.toFixed(1) + ' seconds');
+}
+setInterval(() => { if (turn?.start && elapsed() >= LIMIT) stop('timeup', "Time's up!"); }, 250);
+
+async function post(path, body) {
+  const r = await fetch(RELAY + path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
+  if (!r.ok) throw r.status;
+  return r.json();
+}
+let busy = false;
+async function once(job) {
+  if (busy) return;
+  busy = true;
+  try { await job(); } catch { $('note').textContent = 'No connection, try again'; }
+  busy = false;
+}
+next.onclick = () => turn ? stop('guessed') : show('choose', 'New word');
+levels.onclick = e => {
   const level = e.target.dataset.level;
-  if (!level || levels.inert) return;
-  levels.inert = true;
-  try {
-    const r = await fetch(RELAY + '/word', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(level) });
-    if (!r.ok) throw r.status;
-    show(mine = await r.json(), false);
-  } catch { show('No connection, try again', true); }
-  levels.inert = false;
+  if (level) once(async () => {
+    const name = who.value;
+    turn = { id: newId(), name, word: await post('/word', level) };
+    // Cleared now, not on Draw it: our own clear comes back and would cut off a first stroke.
+    outbox.push({ t: 'clear' });
+    show('word', turn.word, name + ' is drawing');
+  });
 };
+$('go').onclick = $('keep').onclick = draw;
+$('save').onclick = () => once(async () => {
+  const { id, name, secs } = turn;
+  setRows(await post('/turn', { id, name, secs }));
+  turn = null; next.textContent = 'New Word';
+  showScores();
+});
+$('ok').onclick = () => dialog.close();
+// Tapping outside, or Escape, takes the harmless way out of each card.
+function dismiss() {
+  if (busy || card === 'timeup') return;
+  if (card === 'word' || card === 'guessed') draw(); else dialog.close();
+}
+dialog.onclick = e => { if (e.target === dialog) dismiss(); };
+dialog.oncancel = e => { e.preventDefault(); dismiss(); };
 </script>
 </body>
 </html>
