@@ -179,8 +179,10 @@ function clearBoard() {
 let awaiting = 0;
 function arrived(op) {
   if (Date.now() > clearing) awaiting = 0;
-  if (!awaiting) apply(op);
-  else if (op.t === 'clear') awaiting--;
+  if (!awaiting) {
+    apply(op);
+    if (op.t === 'clear' && card === 'scores') overlay.hidden = true; // a new turn has begun
+  } else if (op.t === 'clear') awaiting--;
 }
 function connect() {
   source?.close();
