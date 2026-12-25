@@ -22,8 +22,10 @@ canvas { position: absolute; background: #fffaf0; touch-action: none; cursor: cr
 #tools.corners { justify-content: space-between; pointer-events: none; }
 #tools.corners > div { flex-direction: column; align-items: stretch; }
 #tools.corners button { padding: 0 8px; pointer-events: auto; }
+#tools.corners #other { min-width: 0; }
 #tools.corners #new { min-width: 78px; width: min-content; padding: 0 5px; font-size: 14px; line-height: 1.1; } /* 78px is all a notched iPhone's side bar has room for */
 button { height: 44px; border: 0; border-radius: 22px; padding: 0 14px; font: inherit; color: inherit; background: #ffffff26; cursor: pointer; touch-action: manipulation; }
+#other { min-width: 80px; }
 #new { min-width: 98px; } /* fits both labels, so the row doesn't shift */
 button[aria-pressed=true] { background: #ffd34d; color: #2a1a10; }
 dialog { border: 0; border-radius: 22px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: #fffaf0; color: #2a1a10; text-align: center; }
@@ -51,7 +53,7 @@ dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
     <button id="eraser" aria-pressed="false">Eraser</button>
   </div>
   <div id="more">
-    <button id="clear">Clear</button>
+    <button id="other">Scores</button>
     <button id="new">New Word</button>
   </div>
 </div>
@@ -69,7 +71,7 @@ dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
     <button id="save">Save</button>
     <button id="keep" data-on="guessed">Keep drawing</button>
   </div>
-  <table data-on="choose scores"><tbody id="rows"></tbody></table>
+  <table data-on="scores"><tbody id="rows"></tbody></table>
   <div class="row" data-on="scores"><button id="ok">OK</button></div>
 </dialog>
 <script>
@@ -218,14 +220,13 @@ for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => 
 const pen = document.getElementById('pen'), eraser = document.getElementById('eraser');
 function pick(b) { tool = b === pen ? PEN : ERASER; pen.ariaPressed = String(b === pen); eraser.ariaPressed = String(b === eraser); }
 pen.onclick = eraser.onclick = e => pick(e.currentTarget);
-document.getElementById('clear').onclick = () => { if (confirm('Clear the board for everyone?')) outbox.push({ t: 'clear' }); };
 
 /* ---------- turns ---------- */
 // The drawer's own device times the turn; the relay only hears the result. While a turn is
-// running, turn.start is set and the New Word button reads Guessed!
+// running, turn.start is set, New Word reads Guessed! and Scores reads Clear.
 const LIMIT = 120; // seconds; an unguessed drawing counts as this
 const $ = id => document.getElementById(id);
-const dialog = document.querySelector('dialog'), who = $('who'), levels = $('levels'), next = $('new');
+const dialog = document.querySelector('dialog'), who = $('who'), levels = $('levels'), next = $('new'), other = $('other');
 let turn = null, rows = [], card = '';
 
 for (const n of NAMES) who.add(new Option(n));
@@ -252,13 +253,14 @@ function setRows(r) {
     return tr;
   }));
 }
-const showScores = () => show('scores', 'Quickest guessed');
+const showScores = () => show('scores', 'Quickest guessed', rows.length ? '' : 'No turns yet');
 function scoresArrived(r) {
   setRows(r);
-  if (!turn && !dialog.open) showScores(); // never interrupt someone mid-turn
+  if (!turn && (!dialog.open || card === 'scores')) showScores(); // never interrupt someone mid-turn
 }
+function label() { next.textContent = turn ? 'Guessed!' : 'New Word'; other.textContent = turn ? 'Clear' : 'Scores'; }
 const elapsed = () => Math.min(LIMIT, (Date.now() - turn.start) / 1000);
-function draw() { turn.start = Date.now() - (turn.secs ?? 0) * 1000; next.textContent = 'Guessed!'; dialog.close(); }
+function draw() { turn.start = Date.now() - (turn.secs ?? 0) * 1000; label(); dialog.close(); }
 function stop(name, note) {
   turn.secs = elapsed(); turn.start = null;
   show(name, turn.word, note ?? turn.secs.toFixed(1) + ' seconds');
@@ -277,6 +279,10 @@ async function once(job) {
   try { await job(); } catch { $('note').textContent = 'No connection, try again'; }
   busy = false;
 }
+other.onclick = () => {
+  if (!turn) showScores();
+  else if (confirm('Clear the board for everyone?')) outbox.push({ t: 'clear' });
+};
 next.onclick = () => turn ? stop('guessed') : show('choose', 'New word');
 levels.onclick = e => {
   const level = e.target.dataset.level;
@@ -292,7 +298,7 @@ $('go').onclick = $('keep').onclick = draw;
 $('save').onclick = () => once(async () => {
   const { id, name, secs } = turn;
   setRows(await post('/turn', { id, name, secs }));
-  turn = null; next.textContent = 'New Word';
+  turn = null; label();
   showScores();
 });
 $('ok').onclick = () => dialog.close();
