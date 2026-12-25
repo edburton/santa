@@ -72,7 +72,7 @@ dialog button { flex: 1; min-width: 90px; background: #0f1f4d; color: #fff; }
     <button id="keep" data-on="guessed">Keep drawing</button>
   </div>
   <table data-on="scores"><tbody id="rows"></tbody></table>
-  <div class="row" data-on="scores"><button id="ok">OK</button></div>
+  <div class="row" data-on="scores"><button id="ok">OK</button><button id="reset">New game</button></div>
 </dialog>
 <script>
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -241,6 +241,7 @@ function show(name, title, note = '') {
   card = name;
   $('title').textContent = title; $('note').textContent = note;
   for (const el of dialog.querySelectorAll('[data-on]')) el.hidden = !el.dataset.on.split(' ').includes(name);
+  $('reset').hidden = !rows.length;
   if (dialog.open) return;
   if (cur) { queueNewPoints(); cur = null; } // the open dialog would swallow the pen-up
   dialog.showModal();
@@ -256,7 +257,7 @@ function setRows(r) {
 const showScores = () => show('scores', 'Quickest guessed', rows.length ? '' : 'No turns yet');
 function scoresArrived(r) {
   setRows(r);
-  if (!turn && (!dialog.open || card === 'scores')) showScores(); // never interrupt someone mid-turn
+  if (!turn && (dialog.open ? card === 'scores' : r.length)) showScores(); // never interrupt someone mid-turn
 }
 function label() { next.textContent = turn ? 'Guessed!' : 'New Word'; other.textContent = turn ? 'Clear' : 'Scores'; }
 const elapsed = () => Math.min(LIMIT, (Date.now() - turn.start) / 1000);
@@ -302,6 +303,9 @@ $('save').onclick = () => once(async () => {
   showScores();
 });
 $('ok').onclick = () => dialog.close();
+$('reset').onclick = () => {
+  if (confirm("Start a new game? This clears everyone's scores.")) once(async () => { setRows(await post('/new-game', null)); showScores(); });
+};
 // Tapping outside, or Escape, takes the harmless way out of each card.
 function dismiss() {
   if (busy || card === 'timeup') return;
